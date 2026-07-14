@@ -193,14 +193,17 @@
   select,
   textarea {
     width: 100%;
+    min-height: 44px;
     padding: 10px 12px;
     border-radius: 10px;
     border: 1px solid var(--border);
     background: var(--surface);
     color: var(--text);
     font-size: 14.5px;
+    line-height: 1.4;
     font-family: inherit;
     font-variant-numeric: tabular-nums;
+    box-sizing: border-box;
   }
   select { appearance: auto; }
   textarea { resize: vertical; min-height: 64px; }
