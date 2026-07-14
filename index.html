@@ -954,9 +954,11 @@
   // ---------- Log entry ----------
   document.getElementById("l-date").valueAsDate = new Date();
 
-  // アプリを開いたまま日付が変わった場合、日付欄を自動で当日に更新する
+  // アプリを開いたまま（またはホーム画面から復帰して）日付が変わった場合、
+  // 日付欄を自動で当日に更新する。iOSのホーム画面アプリはバックグラウンドで
+  // タイマーが止まるため、setIntervalだけでなく「再びアクティブになった瞬間」も検知する。
   var lastKnownToday = new Date().toDateString();
-  setInterval(function () {
+  function refreshDateIfStale() {
     var todayStr = new Date().toDateString();
     if (todayStr !== lastKnownToday) {
       var dEl = document.getElementById("l-date");
@@ -965,7 +967,13 @@
       }
       lastKnownToday = todayStr;
     }
-  }, 60000);
+  }
+  setInterval(refreshDateIfStale, 60000);
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "visible") refreshDateIfStale();
+  });
+  window.addEventListener("pageshow", refreshDateIfStale);
+  window.addEventListener("focus", refreshDateIfStale);
 
   document.getElementById("save-entry").addEventListener("click", function () {
     var date = document.getElementById("l-date").value;
