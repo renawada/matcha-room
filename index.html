@@ -838,6 +838,7 @@
   function activateTab(name) {
     tabBtns.forEach(function (b) { b.classList.toggle("active", b.dataset.tab === name); });
     panels.forEach(function (p) { p.classList.toggle("active", p.id === "panel-" + name); });
+    if (name === "log") document.getElementById("l-date").valueAsDate = new Date();
     if (name === "history") { renderEntries(); renderStageDisplay(); }
     if (name === "guide") renderStagePicker();
     if (name === "summary") { renderPhaseChart(); renderMonthly(); }
@@ -952,6 +953,19 @@
 
   // ---------- Log entry ----------
   document.getElementById("l-date").valueAsDate = new Date();
+
+  // アプリを開いたまま日付が変わった場合、日付欄を自動で当日に更新する
+  var lastKnownToday = new Date().toDateString();
+  setInterval(function () {
+    var todayStr = new Date().toDateString();
+    if (todayStr !== lastKnownToday) {
+      var dEl = document.getElementById("l-date");
+      if (dEl.valueAsDate && dEl.valueAsDate.toDateString() === lastKnownToday) {
+        dEl.valueAsDate = new Date();
+      }
+      lastKnownToday = todayStr;
+    }
+  }, 60000);
 
   document.getElementById("save-entry").addEventListener("click", function () {
     var date = document.getElementById("l-date").value;
