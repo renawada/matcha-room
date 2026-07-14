@@ -1,0 +1,1304 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>周期と症状の記録 — 受診サマリー</title>
+<style>
+  :root {
+    --bg: #f7f3ef;
+    --surface: #fffdfb;
+    --surface-2: #f1e8e3;
+    --text: #33272b;
+    --text-muted: #82706f;
+    --accent: #9d4457;
+    --accent-strong: #7c3345;
+    --accent-soft: #f4dee2;
+    --border: #e7dad4;
+    --good: #61795d;
+    --good-soft: #e5ecdf;
+    --high: #b06428;
+    --high-soft: #f4e0cb;
+    --shadow: 0 1px 2px rgba(70, 40, 45, 0.05), 0 6px 20px rgba(70, 40, 45, 0.06);
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #191315;
+      --surface: #241b1e;
+      --surface-2: #322529;
+      --text: #f3e9e7;
+      --text-muted: #b59da0;
+      --accent: #e79aab;
+      --accent-strong: #f2b6c3;
+      --accent-soft: #482d34;
+      --border: #3c2d31;
+      --good: #a3c49c;
+      --good-soft: #2b3829;
+      --high: #dfa063;
+      --high-soft: #453121;
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 6px 24px rgba(0, 0, 0, 0.4);
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #191315;
+    --surface: #241b1e;
+    --surface-2: #322529;
+    --text: #f3e9e7;
+    --text-muted: #b59da0;
+    --accent: #e79aab;
+    --accent-strong: #f2b6c3;
+    --accent-soft: #482d34;
+    --border: #3c2d31;
+    --good: #a3c49c;
+    --good-soft: #2b3829;
+    --high: #dfa063;
+    --high-soft: #453121;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 6px 24px rgba(0, 0, 0, 0.4);
+    color-scheme: dark;
+  }
+  :root[data-theme="light"] {
+    --bg: #f7f3ef;
+    --surface: #fffdfb;
+    --surface-2: #f1e8e3;
+    --text: #33272b;
+    --text-muted: #82706f;
+    --accent: #9d4457;
+    --accent-strong: #7c3345;
+    --accent-soft: #f4dee2;
+    --border: #e7dad4;
+    --good: #61795d;
+    --good-soft: #e5ecdf;
+    --high: #b06428;
+    --high-soft: #f4e0cb;
+    --shadow: 0 1px 2px rgba(70, 40, 45, 0.05), 0 6px 20px rgba(70, 40, 45, 0.06);
+    color-scheme: light;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic Medium", "Yu Gothic", "Noto Sans JP", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.7;
+  }
+  body { overflow-x: hidden; }
+  .app { max-width: 640px; margin: 0 auto; padding: 20px 16px 96px; }
+
+  header.top { padding: 24px 4px 16px; }
+  .cycle-dots {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 12px;
+  }
+  .cycle-dots span {
+    width: 9px; height: 9px; border-radius: 50%;
+    background: var(--accent-soft);
+  }
+  .cycle-dots span:nth-child(1) { background: var(--high); }
+  .cycle-dots span:nth-child(2) { background: var(--good); }
+  .cycle-dots span:nth-child(3) { background: var(--accent); width: 12px; height: 12px; }
+  .cycle-dots span:nth-child(4) { background: var(--accent-soft); }
+  .cycle-dots span:nth-child(5) { background: var(--high-soft); border: 1.5px solid var(--high); }
+  header.top .eyebrow {
+    font-size: 11.5px;
+    letter-spacing: 0.16em;
+    color: var(--accent);
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+  header.top h1 {
+    margin: 6px 0 6px;
+    font-size: 23px;
+    font-weight: 800;
+    letter-spacing: 0.015em;
+    text-wrap: balance;
+  }
+  header.top p {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 13.5px;
+    max-width: 34em;
+  }
+
+  nav.tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    position: sticky;
+    top: 0;
+    padding: 10px 0 12px;
+    background: var(--bg);
+    z-index: 5;
+  }
+  nav.tabs button {
+    appearance: none;
+    flex: 1 1 30%;
+    min-width: 64px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    border-radius: 11px;
+    padding: 9px 4px;
+    font-size: 12px;
+    font-weight: 700;
+    font-family: inherit;
+    line-height: 1.3;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+  }
+  nav.tabs button.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--surface);
+  }
+  nav.tabs button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  section.panel { display: none; }
+  section.panel.active { display: block; animation: fade 0.18s ease; }
+  @keyframes fade { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    section.panel.active { animation: none; }
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px 16px;
+    box-shadow: var(--shadow);
+    margin-bottom: 14px;
+  }
+  .card h2 { font-size: 15.5px; margin: 0 0 4px; font-weight: 800; }
+  .card .sub { font-size: 12.5px; color: var(--text-muted); margin: 0 0 14px; }
+
+  .field { margin-bottom: 14px; }
+  .field:last-child { margin-bottom: 0; }
+  .field .field-label {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+    letter-spacing: 0.02em;
+  }
+  input[type="date"],
+  input[type="number"],
+  input[type="text"],
+  select,
+  textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 14.5px;
+    font-family: inherit;
+    font-variant-numeric: tabular-nums;
+  }
+  select { appearance: auto; }
+  textarea { resize: vertical; min-height: 64px; }
+  input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  .chipset { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { position: relative; }
+  .chip input { position: absolute; opacity: 0; inset: 0; cursor: pointer; margin: 0; }
+  .chip span {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 13px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    font-size: 13px;
+    color: var(--text);
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+    user-select: none;
+  }
+  .chip input:checked + span {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--surface);
+    font-weight: 700;
+  }
+  .chip input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .range-wrap { display: flex; align-items: center; gap: 10px; }
+  .range-wrap input[type="range"] { flex: 1; accent-color: var(--accent); }
+  .range-edge { font-size: 12px; color: var(--text-muted); }
+  .range-val {
+    min-width: 30px;
+    text-align: center;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: var(--accent);
+    font-size: 15px;
+  }
+
+  button.primary {
+    appearance: none;
+    width: 100%;
+    padding: 13px 16px;
+    border-radius: 12px;
+    border: none;
+    background: var(--accent);
+    color: var(--surface);
+    font-size: 15px;
+    font-weight: 800;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.05s;
+  }
+  button.primary:hover { background: var(--accent-strong); }
+  button.primary:active { transform: scale(0.99); }
+  button.primary:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 2px; }
+  button.ghost {
+    appearance: none;
+    padding: 8px 12px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text);
+    font-size: 12.5px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  button.ghost:hover { background: var(--surface-2); }
+  button.ghost:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+  .badge.phase-menses { background: var(--high-soft); color: var(--high); }
+  .badge.phase-follicular { background: var(--good-soft); color: var(--good); }
+  .badge.phase-ovulation { background: var(--accent-soft); color: var(--accent-strong); }
+  .badge.phase-luteal { background: var(--surface-2); color: var(--text-muted); }
+  .badge.phase-luteal-late { background: var(--high-soft); color: var(--high); }
+  .badge.phase-none { background: var(--surface-2); color: var(--text-muted); }
+
+  .entry-list { display: flex; flex-direction: column; gap: 10px; }
+  .entry {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 13px;
+    background: var(--surface-2);
+  }
+  .entry .top-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .entry .top-row .left { display: flex; align-items: center; gap: 8px; min-width: 0; flex-wrap: wrap; }
+  .entry .date { font-weight: 800; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+  .entry .tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+  .entry .tag {
+    font-size: 11.5px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+  }
+  .entry .memo { font-size: 12.5px; color: var(--text-muted); margin-top: 6px; overflow-wrap: anywhere; }
+  .entry button.del {
+    appearance: none; border: none; background: none; color: var(--text-muted);
+    font-size: 15px; cursor: pointer; line-height: 1; padding: 4px 6px; border-radius: 6px;
+    font-family: inherit;
+  }
+  .entry button.del:hover { background: var(--surface); color: var(--accent-strong); }
+  .entry button.del:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+  .empty {
+    text-align: center;
+    padding: 40px 16px;
+    color: var(--text-muted);
+    font-size: 13.5px;
+  }
+
+  .phase-chart { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+  .phase-row { display: grid; grid-template-columns: 9.5em 1fr 3.2em; align-items: center; gap: 8px; }
+  .phase-row .pl { font-size: 12px; color: var(--text-muted); font-weight: 700; }
+  .phase-row .bar-track {
+    height: 12px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    overflow: hidden;
+  }
+  .phase-row .bar {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--accent);
+    min-width: 4px;
+    transition: width 0.4s ease;
+  }
+  .phase-row.hot .bar { background: var(--high); }
+  .phase-row .pv {
+    font-size: 12.5px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    color: var(--text);
+  }
+
+  .output-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+  .output-card .oc-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 13px 16px;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border);
+  }
+  .output-card .oc-head h3 { margin: 0; font-size: 14px; font-weight: 800; }
+  .output-card .oc-body {
+    padding: 16px;
+    font-size: 13.5px;
+    white-space: pre-wrap;
+    line-height: 1.85;
+    overflow-wrap: anywhere;
+  }
+
+  .disclaimer {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    background: var(--surface-2);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-top: 12px;
+    line-height: 1.7;
+  }
+
+  .crisis-note {
+    margin-top: 10px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--high-soft);
+    border: 1px solid var(--high);
+    color: var(--text);
+    font-size: 12.5px;
+    line-height: 1.85;
+  }
+  .crisis-note strong { color: var(--high); }
+  .crisis-note[hidden] { display: none; }
+
+  .option-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 9px; }
+  .option-list li { padding: 10px 12px; border-radius: 10px; background: var(--surface-2); font-size: 13px; }
+  .option-list li strong { display: block; margin-bottom: 2px; color: var(--accent-strong); font-size: 13.5px; }
+
+  .roadmap { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+  .roadmap li { display: flex; gap: 12px; padding: 8px 2px 18px; position: relative; }
+  .roadmap li:last-child { padding-bottom: 8px; }
+  .roadmap li:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    left: 14.5px; top: 38px; bottom: 4px;
+    width: 2px;
+    background: var(--border);
+  }
+  .rm-num {
+    flex: none;
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--surface);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 13px;
+    z-index: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .roadmap li strong { font-size: 13.5px; }
+  .rm-desc { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+  .stage-note {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--accent-strong);
+    background: var(--accent-soft);
+    display: inline-block;
+    padding: 5px 12px;
+    border-radius: 999px;
+    margin: 0 0 14px;
+  }
+
+  .star-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    gap: 10px;
+  }
+  .star-row:last-child { border-bottom: none; }
+  .star-row .star-label { min-width: 0; overflow-wrap: anywhere; }
+  .star-row .stars { color: var(--accent); letter-spacing: 1px; white-space: nowrap; font-size: 14px; }
+
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(10px);
+    background: var(--text);
+    color: var(--bg);
+    padding: 9px 16px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s;
+    z-index: 20;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  ::selection { background: var(--accent-soft); }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header class="top">
+    <div class="cycle-dots" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+    <div class="eyebrow">for gynecology visits</div>
+    <h1>周期と症状の記録</h1>
+    <p>毎日の記録から、受診のとき医師に見せるサマリーと、診察室で話す用の台本を自動で作ります。</p>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="profile" type="button">基本情報</button>
+    <button class="tab-btn" data-tab="log" type="button">今日の記録</button>
+    <button class="tab-btn" data-tab="history" type="button">記録一覧</button>
+    <button class="tab-btn" data-tab="guide" type="button">ガイド</button>
+    <button class="tab-btn" data-tab="summary" type="button">サマリー</button>
+  </nav>
+
+  <!-- PROFILE -->
+  <section class="panel active" id="panel-profile">
+    <div class="card">
+      <h2>基本情報</h2>
+      <p class="sub">最初に一度だけ入力すればOK。このタブからいつでも編集できます。<br>周期に関する項目は任意です。ピルなどで生理を止めている方・不定期な方は空欄のままで大丈夫です。</p>
+
+      <div class="field row2">
+        <div>
+          <label class="field-label" for="p-age">年齢</label>
+          <input type="number" id="p-age" min="10" max="60" inputmode="numeric" placeholder="例: 28" />
+        </div>
+        <div>
+          <label class="field-label" for="p-menarche">初経の年齢</label>
+          <input type="number" id="p-menarche" min="8" max="20" inputmode="numeric" placeholder="例: 12" />
+        </div>
+      </div>
+
+      <div class="field row2">
+        <div>
+          <label class="field-label" for="p-cyclelen">月経周期（日）・任意</label>
+          <input type="number" id="p-cyclelen" min="14" max="60" inputmode="numeric" placeholder="例: 28" />
+        </div>
+        <div>
+          <label class="field-label" for="p-lastperiod">直近の月経開始日・任意</label>
+          <input type="date" id="p-lastperiod" />
+        </div>
+      </div>
+
+      <div class="field row2">
+        <div>
+          <label class="field-label" for="p-flow">月経量の目安</label>
+          <select id="p-flow">
+            <option value="">選択してください</option>
+            <option value="少なめ">少なめ</option>
+            <option value="普通">普通</option>
+            <option value="多め">多め</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="p-pain">月経痛の程度</label>
+          <select id="p-pain">
+            <option value="">選択してください</option>
+            <option value="ほとんどない">ほとんどない</option>
+            <option value="軽い">軽い</option>
+            <option value="鎮痛剤が必要">鎮痛剤が必要</option>
+            <option value="日常生活に支障が出るほど重い">日常生活に支障が出るほど重い</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="p-pillhistory">ピルの服用歴</label>
+        <select id="p-pillhistory">
+          <option value="">選択してください</option>
+          <option value="服用したことがない">服用したことがない</option>
+          <option value="現在服用中">現在服用中</option>
+          <option value="過去に服用し、中止した">過去に服用し、中止した</option>
+          <option value="服用を検討中">服用を検討中</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <span class="field-label">妊娠・出産・流産の経験</span>
+        <div class="chipset" id="p-pregnancy">
+          <label class="chip"><input type="checkbox" value="出産あり"><span>出産あり</span></label>
+          <label class="chip"><input type="checkbox" value="流産あり"><span>流産あり</span></label>
+          <label class="chip"><input type="checkbox" value="妊娠経験なし"><span>妊娠経験なし</span></label>
+          <label class="chip"><input type="checkbox" value="現在妊娠希望"><span>現在妊娠希望</span></label>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="field-label">今、一番の悩み（複数選択可）</span>
+        <div class="chipset" id="p-concerns">
+          <label class="chip"><input type="checkbox" value="気分の落ち込み・イライラが辛い"><span>気分の落ち込み・イライラが辛い</span></label>
+          <label class="chip"><input type="checkbox" value="生理痛がひどい"><span>生理痛がひどい</span></label>
+          <label class="chip"><input type="checkbox" value="経血量が多い・長引く"><span>経血量が多い・長引く</span></label>
+          <label class="chip"><input type="checkbox" value="仕事や日常生活に支障が出ている"><span>仕事や日常生活に支障が出ている</span></label>
+          <label class="chip"><input type="checkbox" value="どの科に行けばいいか分からない"><span>どの科に行けばいいか分からない</span></label>
+          <label class="chip"><input type="checkbox" value="治療の選択肢を知りたい"><span>治療の選択肢を知りたい</span></label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="p-history">既往歴・他院での検査結果など</label>
+        <textarea id="p-history" placeholder="例: 子宮内膜症の疑いあり／お薬手帳を持参予定 など"></textarea>
+      </div>
+    </div>
+
+    <button class="primary" id="save-profile" type="button">基本情報を保存</button>
+  </section>
+
+  <!-- LOG -->
+  <section class="panel" id="panel-log">
+    <div class="card">
+      <h2>今日の記録</h2>
+      <p class="sub">当てはまる症状をタップするだけでOKです。</p>
+
+      <div class="field">
+        <label class="field-label" for="l-date">日付</label>
+        <input type="date" id="l-date" />
+      </div>
+
+      <div class="field">
+        <span class="field-label">生理（記録したい人だけでOK）</span>
+        <div class="chipset">
+          <label class="chip"><input type="checkbox" id="l-period"><span>今日から生理が来た</span></label>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="field-label">気分の症状</span>
+        <div class="chipset" id="l-mood">
+          <label class="chip"><input type="checkbox" value="イライラ"><span>イライラ</span></label>
+          <label class="chip"><input type="checkbox" value="気分の落ち込み"><span>気分の落ち込み</span></label>
+          <label class="chip"><input type="checkbox" value="不安感"><span>不安感</span></label>
+          <label class="chip"><input type="checkbox" value="涙もろい"><span>涙もろい</span></label>
+          <label class="chip"><input type="checkbox" value="攻撃的になる"><span>攻撃的になる</span></label>
+          <label class="chip"><input type="checkbox" value="感覚過敏（音・光）"><span>感覚過敏（音・光）</span></label>
+          <label class="chip"><input type="checkbox" value="集中力の低下"><span>集中力の低下</span></label>
+          <label class="chip"><input type="checkbox" id="sui-check" value="希死念慮"><span>希死念慮</span></label>
+        </div>
+        <div class="crisis-note" id="crisis-note" hidden>
+          <strong>一人で抱えすぎないでください。</strong><br />
+          つらい気持ちが強いとき、こちらの相談窓口も利用できます。<br />
+          ・よりそいホットライン　0120-279-338（24時間・無料）<br />
+          ・いのちの電話　0570-783-556<br />
+          今すぐ危険を感じるときは、119番や医療機関に直接連絡してください。
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="field-label">身体の症状</span>
+        <div class="chipset" id="l-body">
+          <label class="chip"><input type="checkbox" value="頭痛"><span>頭痛</span></label>
+          <label class="chip"><input type="checkbox" value="腹痛・下腹部痛"><span>腹痛・下腹部痛</span></label>
+          <label class="chip"><input type="checkbox" value="腰痛"><span>腰痛</span></label>
+          <label class="chip"><input type="checkbox" value="胸の張り"><span>胸の張り</span></label>
+          <label class="chip"><input type="checkbox" value="倦怠感"><span>倦怠感</span></label>
+          <label class="chip"><input type="checkbox" value="めまい"><span>めまい</span></label>
+          <label class="chip"><input type="checkbox" value="吐き気"><span>吐き気</span></label>
+          <label class="chip"><input type="checkbox" value="むくみ"><span>むくみ</span></label>
+          <label class="chip"><input type="checkbox" value="食欲の変化"><span>食欲の変化</span></label>
+          <label class="chip"><input type="checkbox" value="不眠・過眠"><span>不眠・過眠</span></label>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="field-label">生活への影響度</span>
+        <div class="range-wrap">
+          <span class="range-edge">平気</span>
+          <input type="range" id="l-impact" min="1" max="5" value="3" aria-label="生活への影響度" />
+          <span class="range-edge">辛い</span>
+          <span class="range-val" id="l-impact-val">3</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>今日使った薬・漢方・サプリ</h2>
+      <p class="sub">複数選べます。効果や副作用があればメモしてください。</p>
+      <div class="field">
+        <div class="chipset" id="l-meds">
+          <label class="chip"><input type="checkbox" value="ヤーズフレックス"><span>ヤーズフレックス</span></label>
+          <label class="chip"><input type="checkbox" value="ジエノゲスト"><span>ジエノゲスト</span></label>
+          <label class="chip"><input type="checkbox" value="ミニピル"><span>ミニピル</span></label>
+          <label class="chip"><input type="checkbox" value="ジェミーナ"><span>ジェミーナ</span></label>
+          <label class="chip"><input type="checkbox" value="ドロエチ／アスカ"><span>ドロエチ／アスカ</span></label>
+          <label class="chip"><input type="checkbox" value="アリッサ"><span>アリッサ</span></label>
+          <label class="chip"><input type="checkbox" value="SSRI/SNRI"><span>SSRI/SNRI</span></label>
+          <label class="chip"><input type="checkbox" value="気分安定薬"><span>気分安定薬</span></label>
+          <label class="chip"><input type="checkbox" value="漢方"><span>漢方</span></label>
+          <label class="chip"><input type="checkbox" value="抗不安薬・頓服"><span>抗不安薬・頓服</span></label>
+          <label class="chip"><input type="checkbox" value="サプリ"><span>サプリ</span></label>
+        </div>
+      </div>
+      <div class="field">
+        <label class="field-label" for="l-medmemo">メモ（薬名・効果・副作用など自由に）</label>
+        <textarea id="l-medmemo" placeholder="例: ジエノゲスト3ヶ月目、お腹の張りが強い"></textarea>
+      </div>
+    </div>
+
+    <button class="primary" id="save-entry" type="button">この日の記録を保存</button>
+  </section>
+
+  <!-- HISTORY -->
+  <section class="panel" id="panel-history">
+    <div class="card">
+      <h2>記録一覧</h2>
+      <div id="stage-display" class="stage-note" hidden></div>
+      <p class="sub">周期の何日目か・どのフェーズかを自動でタグ付けしています。</p>
+      <div class="entry-list" id="entry-list"></div>
+    </div>
+  </section>
+
+  <!-- GUIDE -->
+  <section class="panel" id="panel-guide">
+    <div class="card">
+      <h2>PMS・PMDDの、一般的な治療選択肢</h2>
+      <p class="sub">特定の状態への当てはまりを判断するものではなく、一般的な情報です。実際に何が合うかは医師にご相談ください。</p>
+      <ul class="option-list">
+        <li><strong>生活改善</strong>睡眠・運動・栄養など、生活のリズムを整えることから始める場合があります。</li>
+        <li><strong>漢方</strong>体質に合わせて漢方薬が処方されることがあります。</li>
+        <li><strong>ピル・黄体ホルモン製剤</strong>ホルモンの波を整える目的で用いられます。</li>
+        <li><strong>SSRI/SNRI</strong>気分の症状に対して薬物療法が検討されることがあります。</li>
+        <li><strong>精神科との連携</strong>婦人科と精神科、両方の視点で診てもらう場合もあります。</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>一般的な治療の流れ（一例）</h2>
+      <p class="sub">多くの人がたどる、一般的な流れの一例です。実際の順番や必要性は医師が判断します。</p>
+      <ol class="roadmap">
+        <li><span class="rm-num">1</span><div><strong>婦人科を受診する</strong><div class="rm-desc">症状や周期を伝え、検査や診断の必要性を相談する</div></div></li>
+        <li><span class="rm-num">2</span><div><strong>治療を試す</strong><div class="rm-desc">医師と相談しながら、ピル・漢方などを数ヶ月試す</div></div></li>
+        <li><span class="rm-num">3</span><div><strong>経過を見ながら調整</strong><div class="rm-desc">改善がみられない場合、精神科との連携を相談することもある</div></div></li>
+        <li><span class="rm-num">4</span><div><strong>必要に応じて他の選択肢も</strong><div class="rm-desc">心理療法など、他のアプローチを組み合わせることもある</div></div></li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <h2>今のご自身の状況</h2>
+      <p class="sub">当てはまるものを選んでおくと、「記録一覧」タブの上に表示されます。これは自己申告のメモであり、アプリが判定するものではありません。</p>
+      <div class="chipset" id="stage-picker">
+        <label class="chip"><input type="radio" name="stage" value="婦人科受診前"><span>婦人科受診前</span></label>
+        <label class="chip"><input type="radio" name="stage" value="受診・検査中"><span>受診・検査中</span></label>
+        <label class="chip"><input type="radio" name="stage" value="治療を始めたばかり"><span>治療を始めたばかり</span></label>
+        <label class="chip"><input type="radio" name="stage" value="経過観察中"><span>経過観察中</span></label>
+        <label class="chip"><input type="radio" name="stage" value="症状が安定してきた"><span>症状が安定してきた</span></label>
+      </div>
+    </div>
+  </section>
+
+  <!-- SUMMARY -->
+  <section class="panel" id="panel-summary">
+    <div class="card">
+      <h2>あなたの傾向（月次）</h2>
+      <p class="sub" id="monthly-sub">記録が増えると、月ごとの傾向が表示されます。</p>
+      <div id="monthly-stars"></div>
+      <p class="disclaimer" id="monthly-followup" style="display:none"></p>
+    </div>
+
+    <div class="card">
+      <h2>周期のフェーズ × 辛さ</h2>
+      <p class="sub">記録から自動集計した、フェーズごとの平均の辛さです。</p>
+      <div class="phase-chart" id="phase-chart"></div>
+    </div>
+
+    <div class="card">
+      <h2>受診サマリー・トークスクリプトを作る</h2>
+      <p class="sub">記録済みのデータから自動生成します。生成した文章はコピーして、印刷やメモアプリへの貼り付けに使えます。</p>
+      <button class="primary" id="gen-btn" type="button">生成する</button>
+      <p class="disclaimer">このツールは記録の整理と受診準備の補助であり、診断や治療の推奨ではありません。実際の治療方針は必ず医師にご相談ください。データはこの端末のブラウザ内にのみ保存されます。</p>
+    </div>
+
+    <div id="output-area"></div>
+  </section>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  var STORE_KEY = "pmdd_tracker_v1";
+  var PHASE_ORDER = ["月経期", "卵胞期", "排卵期頃", "黄体期", "黄体期後半（生理前）"];
+  var PHASE_CLASS = {
+    "月経期": "menses",
+    "卵胞期": "follicular",
+    "排卵期頃": "ovulation",
+    "黄体期": "luteal",
+    "黄体期後半（生理前）": "luteal-late"
+  };
+
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") {
+          return { profile: parsed.profile || {}, entries: Array.isArray(parsed.entries) ? parsed.entries : [] };
+        }
+      }
+    } catch (e) {}
+    return { profile: {}, entries: [] };
+  }
+  function saveState() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  var state = loadState();
+
+  function toast(msg) {
+    var t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toast._timer);
+    toast._timer = setTimeout(function () { t.classList.remove("show"); }, 1800);
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function formatDateJp(dateStr) {
+    var d = new Date(dateStr + "T00:00:00");
+    if (isNaN(d)) return dateStr;
+    return (d.getMonth() + 1) + "月" + d.getDate() + "日";
+  }
+  function monthKey(dateStr) { return dateStr.slice(0, 7); }
+  function monthLabel(key) { return parseInt(key.split("-")[1], 10) + "月"; }
+
+  // ---------- Tabs ----------
+  var tabBtns = document.querySelectorAll(".tab-btn");
+  var panels = document.querySelectorAll(".panel");
+  function activateTab(name) {
+    tabBtns.forEach(function (b) { b.classList.toggle("active", b.dataset.tab === name); });
+    panels.forEach(function (p) { p.classList.toggle("active", p.id === "panel-" + name); });
+    if (name === "history") { renderEntries(); renderStageDisplay(); }
+    if (name === "guide") renderStagePicker();
+    if (name === "summary") { renderPhaseChart(); renderMonthly(); }
+  }
+  tabBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () { activateTab(btn.dataset.tab); });
+  });
+
+  // ---------- Range display ----------
+  var impactInput = document.getElementById("l-impact");
+  var impactVal = document.getElementById("l-impact-val");
+  impactInput.addEventListener("input", function () { impactVal.textContent = impactInput.value; });
+
+  // ---------- Crisis note ----------
+  var suiCheck = document.getElementById("sui-check");
+  var crisisNote = document.getElementById("crisis-note");
+  suiCheck.addEventListener("change", function () { crisisNote.hidden = !suiCheck.checked; });
+
+  // ---------- Profile ----------
+  function fillProfileForm() {
+    var p = state.profile || {};
+    if (p.age) document.getElementById("p-age").value = p.age;
+    if (p.menarche) document.getElementById("p-menarche").value = p.menarche;
+    if (p.cycleLen) document.getElementById("p-cyclelen").value = p.cycleLen;
+    if (p.lastPeriod) document.getElementById("p-lastperiod").value = p.lastPeriod;
+    if (p.flow) document.getElementById("p-flow").value = p.flow;
+    if (p.pain) document.getElementById("p-pain").value = p.pain;
+    if (p.pillHistory) document.getElementById("p-pillhistory").value = p.pillHistory;
+    if (p.history) document.getElementById("p-history").value = p.history;
+    if (Array.isArray(p.pregnancy)) {
+      document.querySelectorAll("#p-pregnancy input").forEach(function (cb) {
+        cb.checked = p.pregnancy.indexOf(cb.value) !== -1;
+      });
+    }
+    if (Array.isArray(p.concerns)) {
+      document.querySelectorAll("#p-concerns input").forEach(function (cb) {
+        cb.checked = p.concerns.indexOf(cb.value) !== -1;
+      });
+    }
+  }
+  fillProfileForm();
+
+  document.getElementById("save-profile").addEventListener("click", function () {
+    var pregnancy = [], concerns = [];
+    document.querySelectorAll("#p-pregnancy input:checked").forEach(function (cb) { pregnancy.push(cb.value); });
+    document.querySelectorAll("#p-concerns input:checked").forEach(function (cb) { concerns.push(cb.value); });
+    state.profile = {
+      age: document.getElementById("p-age").value,
+      menarche: document.getElementById("p-menarche").value,
+      cycleLen: parseInt(document.getElementById("p-cyclelen").value, 10) || 28,
+      lastPeriod: document.getElementById("p-lastperiod").value,
+      flow: document.getElementById("p-flow").value,
+      pain: document.getElementById("p-pain").value,
+      pillHistory: document.getElementById("p-pillhistory").value,
+      history: document.getElementById("p-history").value,
+      pregnancy: pregnancy,
+      concerns: concerns,
+      stage: (state.profile || {}).stage || "",
+      saved: true
+    };
+    saveState();
+    toast("基本情報を保存しました");
+    activateTab("log");
+  });
+
+  // ---------- Stage picker (self-reported, not app-judged) ----------
+  function renderStagePicker() {
+    var st = (state.profile || {}).stage;
+    document.querySelectorAll('input[name="stage"]').forEach(function (r) {
+      r.checked = st ? r.value === st : false;
+    });
+  }
+  function renderStageDisplay() {
+    var el = document.getElementById("stage-display");
+    var st = (state.profile || {}).stage;
+    if (st) {
+      el.hidden = false;
+      el.textContent = "現在の状況：" + st;
+    } else {
+      el.hidden = true;
+    }
+  }
+  document.querySelectorAll('input[name="stage"]').forEach(function (r) {
+    r.addEventListener("change", function () {
+      state.profile = state.profile || {};
+      state.profile.stage = r.value;
+      saveState();
+      toast("状況を保存しました");
+    });
+  });
+
+  // ---------- Cycle phase calc ----------
+  function cyclePhase(dateStr) {
+    var p = state.profile || {};
+    if (!p.lastPeriod || !dateStr) return null;
+    var cycleLen = p.cycleLen || 28;
+    var last = new Date(p.lastPeriod + "T00:00:00");
+    var d = new Date(dateStr + "T00:00:00");
+    if (isNaN(last) || isNaN(d)) return null;
+    var diffDays = Math.floor((d - last) / 86400000);
+    var dayInCycle = ((diffDays % cycleLen) + cycleLen) % cycleLen + 1;
+
+    var ovulationDay = Math.round(cycleLen / 2);
+    var label;
+    if (dayInCycle <= 5) label = "月経期";
+    else if (dayInCycle <= ovulationDay - 3) label = "卵胞期";
+    else if (dayInCycle <= ovulationDay + 2) label = "排卵期頃";
+    else if (dayInCycle <= cycleLen - 6) label = "黄体期";
+    else label = "黄体期後半（生理前）";
+    return { dayInCycle: dayInCycle, label: label, cls: PHASE_CLASS[label] };
+  }
+
+  // ---------- Log entry ----------
+  document.getElementById("l-date").valueAsDate = new Date();
+
+  document.getElementById("save-entry").addEventListener("click", function () {
+    var date = document.getElementById("l-date").value;
+    if (!date) { toast("日付を入力してください"); return; }
+    var mood = [], body = [], meds = [];
+    document.querySelectorAll("#l-mood input:checked").forEach(function (cb) { mood.push(cb.value); });
+    document.querySelectorAll("#l-body input:checked").forEach(function (cb) { body.push(cb.value); });
+    document.querySelectorAll("#l-meds input:checked").forEach(function (cb) { meds.push(cb.value); });
+
+    var periodStart = document.getElementById("l-period").checked;
+    var entry = {
+      date: date,
+      periodStart: periodStart,
+      mood: mood,
+      body: body,
+      impact: parseInt(impactInput.value, 10) || 3,
+      meds: meds,
+      medMemo: document.getElementById("l-medmemo").value
+    };
+
+    state.entries = state.entries.filter(function (e) { return e.date !== date; });
+    state.entries.push(entry);
+    state.entries.sort(function (a, b) { return a.date.localeCompare(b.date); });
+
+    // 「生理が来た」記録があれば、周期の起点を自動更新（基本情報を開かなくてOK）
+    if (periodStart) {
+      state.profile = state.profile || {};
+      if (!state.profile.lastPeriod || date > state.profile.lastPeriod) {
+        state.profile.lastPeriod = date;
+      }
+    }
+
+    saveState();
+    toast("記録を保存しました");
+
+    document.querySelectorAll("#l-mood input, #l-body input, #l-meds input").forEach(function (cb) { cb.checked = false; });
+    document.getElementById("l-period").checked = false;
+    document.getElementById("l-medmemo").value = "";
+    impactInput.value = 3;
+    impactVal.textContent = "3";
+    crisisNote.hidden = true;
+  });
+
+  // ---------- Entry list ----------
+  function renderEntries() {
+    var list = document.getElementById("entry-list");
+    list.innerHTML = "";
+    if (!state.entries.length) {
+      list.innerHTML = '<div class="empty">まだ記録がありません。<br>「今日の記録」タブから記録してみてください。</div>';
+      return;
+    }
+    var sorted = state.entries.slice().sort(function (a, b) { return b.date.localeCompare(a.date); });
+    sorted.forEach(function (e) {
+      var ph = cyclePhase(e.date);
+      var div = document.createElement("div");
+      div.className = "entry";
+      var badges = [];
+      if (e.periodStart) badges.push('<span class="badge phase-menses">生理開始</span>');
+      if (ph) badges.push('<span class="badge phase-' + ph.cls + '">周期' + ph.dayInCycle + '日目・' + escapeHtml(ph.label) + '</span>');
+      var badge = badges.join("");
+      var tags = e.mood.concat(e.body).map(function (t) { return '<span class="tag">' + escapeHtml(t) + '</span>'; }).join("");
+      var medLine = "";
+      if (e.meds.length || e.medMemo) {
+        medLine = '<div class="memo">服薬: ' + escapeHtml(e.meds.join("、") || "—") + (e.medMemo ? " ／ " + escapeHtml(e.medMemo) : "") + "</div>";
+      }
+      div.innerHTML =
+        '<div class="top-row"><div class="left"><span class="date">' + formatDateJp(e.date) + '</span>' + badge + '</div>' +
+        '<button class="del" type="button" data-date="' + escapeHtml(e.date) + '" aria-label="この記録を削除">✕</button></div>' +
+        (tags ? '<div class="tags">' + tags + '</div>' : "") +
+        medLine +
+        '<div class="memo">生活への影響度: ' + e.impact + ' / 5</div>';
+      list.appendChild(div);
+    });
+    list.querySelectorAll("button.del").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        state.entries = state.entries.filter(function (e) { return e.date !== btn.dataset.date; });
+        saveState();
+        renderEntries();
+        toast("記録を削除しました");
+      });
+    });
+  }
+
+  // ---------- Aggregations ----------
+  function tally(entries, key) {
+    var counts = {};
+    entries.forEach(function (e) {
+      (e[key] || []).forEach(function (v) { counts[v] = (counts[v] || 0) + 1; });
+    });
+    return Object.keys(counts)
+      .sort(function (a, b) { return counts[b] - counts[a]; })
+      .map(function (k) { return { name: k, count: counts[k] }; });
+  }
+
+  function phaseStats(entries) {
+    var byPhase = {};
+    entries.forEach(function (e) {
+      var ph = cyclePhase(e.date);
+      if (!ph) return;
+      var s = byPhase[ph.label] || (byPhase[ph.label] = { count: 0, impactSum: 0 });
+      s.count++;
+      s.impactSum += e.impact;
+    });
+    return PHASE_ORDER
+      .filter(function (label) { return byPhase[label]; })
+      .map(function (label) {
+        var s = byPhase[label];
+        return { label: label, count: s.count, avg: s.impactSum / s.count };
+      });
+  }
+
+  function medHistory(entries) {
+    return entries
+      .filter(function (e) { return e.meds.length || e.medMemo; })
+      .map(function (e) {
+        return "・" + formatDateJp(e.date) + "：" + (e.meds.length ? e.meds.join("、") : "") + (e.medMemo ? "（" + e.medMemo + "）" : "");
+      });
+  }
+
+  function topConcern(entries) {
+    if (!entries.length) return null;
+    var worst = entries.slice().sort(function (a, b) { return b.impact - a.impact; })[0];
+    return { date: worst.date, impact: worst.impact, symptoms: worst.mood.concat(worst.body) };
+  }
+
+  // ---------- Phase chart ----------
+  function renderPhaseChart() {
+    var wrap = document.getElementById("phase-chart");
+    var stats = phaseStats(state.entries);
+    if (!stats.length) {
+      wrap.innerHTML = '<div class="empty">周期情報（直近の月経開始日）があると、ここにフェーズごとの傾向が表示されます。<br>ピルなどで生理を止めている方は、なしのままで大丈夫です。</div>';
+      return;
+    }
+    var maxAvg = Math.max.apply(null, stats.map(function (s) { return s.avg; }));
+    wrap.innerHTML = stats.map(function (s) {
+      var pct = Math.round((s.avg / 5) * 100);
+      var hot = s.avg === maxAvg && stats.length > 1;
+      return (
+        '<div class="phase-row' + (hot ? " hot" : "") + '">' +
+        '<span class="pl">' + escapeHtml(s.label) + '</span>' +
+        '<span class="bar-track"><span class="bar" style="width:' + pct + '%"></span></span>' +
+        '<span class="pv">' + s.avg.toFixed(1) + '</span>' +
+        '</div>'
+      );
+    }).join("");
+  }
+
+  // ---------- Monthly trend (own logged data only — descriptive, not diagnostic) ----------
+  function renderMonthly() {
+    var sub = document.getElementById("monthly-sub");
+    var wrap = document.getElementById("monthly-stars");
+    var followup = document.getElementById("monthly-followup");
+    var entries = state.entries;
+
+    if (!entries.length) {
+      sub.textContent = "記録が増えると、月ごとの傾向が表示されます。";
+      wrap.innerHTML = "";
+      followup.style.display = "none";
+      return;
+    }
+
+    var byMonth = {};
+    entries.forEach(function (e) {
+      var k = monthKey(e.date);
+      var m = byMonth[k] || (byMonth[k] = { entries: [], impactSum: 0 });
+      m.entries.push(e);
+      m.impactSum += e.impact;
+    });
+    var keys = Object.keys(byMonth).sort();
+    var latestKey = keys[keys.length - 1];
+    var prevKey = keys.length > 1 ? keys[keys.length - 2] : null;
+    var latest = byMonth[latestKey];
+
+    sub.textContent = monthLabel(latestKey) + "の記録（" + latest.entries.length + "日分）から見えるパターンです。";
+
+    var symTally = {};
+    latest.entries.forEach(function (e) {
+      e.mood.concat(e.body).forEach(function (s) { symTally[s] = (symTally[s] || 0) + 1; });
+    });
+    var top = Object.keys(symTally)
+      .sort(function (a, b) { return symTally[b] - symTally[a]; })
+      .slice(0, 4);
+
+    if (!top.length) {
+      wrap.innerHTML = '<div class="empty">今月はまだ症状の記録がありません。</div>';
+    } else {
+      wrap.innerHTML = top.map(function (s) {
+        var freq = symTally[s] / latest.entries.length;
+        var stars = Math.min(5, Math.max(1, Math.round(freq * 5)));
+        return (
+          '<div class="star-row"><span class="star-label">' + escapeHtml(s) + '</span>' +
+          '<span class="stars">' + "★".repeat(stars) + "☆".repeat(5 - stars) + '</span></div>'
+        );
+      }).join("");
+    }
+
+    if (prevKey) {
+      var prev = byMonth[prevKey];
+      var latestAvg = latest.impactSum / latest.entries.length;
+      var prevAvg = prev.impactSum / prev.entries.length;
+      var diff = latestAvg - prevAvg;
+      var msg;
+      if (diff <= -0.3) msg = monthLabel(prevKey) + "と比べて、今月は辛さが和らいでいるようです。";
+      else if (diff >= 0.3) msg = monthLabel(prevKey) + "と比べて、今月は辛い日が増えているようです。次回受診時に相談してみましょう。";
+      else msg = monthLabel(prevKey) + "と近い状態が続いています。";
+      followup.textContent = msg;
+      followup.style.display = "block";
+    } else {
+      followup.style.display = "none";
+    }
+  }
+
+  // ---------- Summary + script generation ----------
+  document.getElementById("gen-btn").addEventListener("click", function () {
+    var out = document.getElementById("output-area");
+    if (!state.entries.length) {
+      out.innerHTML = '<div class="empty">記録がまだありません。まず「今日の記録」から数日分入力してください。</div>';
+      return;
+    }
+    out.innerHTML = buildSummaryCard() + buildScriptCard();
+    attachCopyButtons();
+    out.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+
+  function buildSummaryCard() {
+    var p = state.profile || {};
+    var entries = state.entries;
+    var moodList = tally(entries, "mood");
+    var bodyList = tally(entries, "body");
+    var stats = phaseStats(entries);
+    var meds = medHistory(entries);
+    var worst = topConcern(entries);
+    var first = entries[0].date;
+    var last = entries[entries.length - 1].date;
+
+    var lines = [];
+    lines.push("■ 記録期間：" + formatDateJp(first) + "〜" + formatDateJp(last) + "（" + entries.length + "日分）");
+    lines.push("");
+    lines.push("【基本情報】");
+    if (p.age) lines.push("年齢：" + p.age + "歳");
+    if (p.menarche) lines.push("初経年齢：" + p.menarche + "歳");
+    if (p.cycleLen) lines.push("月経周期：約" + p.cycleLen + "日");
+    if (p.lastPeriod) lines.push("直近の月経開始日：" + formatDateJp(p.lastPeriod));
+    if (p.flow) lines.push("月経量の目安：" + p.flow);
+    if (p.pain) lines.push("月経痛の程度：" + p.pain);
+    if (p.pillHistory) lines.push("ピルの服用歴：" + p.pillHistory);
+    if (p.pregnancy && p.pregnancy.length) lines.push("妊娠・出産歴：" + p.pregnancy.join("、"));
+    if (p.concerns && p.concerns.length) lines.push("今の悩み：" + p.concerns.join("、"));
+    if (p.history) lines.push("既往歴・その他：" + p.history);
+    lines.push("");
+    lines.push("【今回、一番困っていること】");
+    if (worst) {
+      lines.push(formatDateJp(worst.date) + "頃が特に辛く（辛さ " + worst.impact + "/5）、症状は「" + (worst.symptoms.join("・") || "記録なし") + "」でした。");
+    }
+    lines.push("");
+    var periodDates = entries.filter(function (e) { return e.periodStart; }).map(function (e) { return formatDateJp(e.date); });
+    if (periodDates.length) {
+      lines.push("【生理開始日の記録】");
+      lines.push(periodDates.join("、"));
+      lines.push("");
+    }
+    lines.push("【周期のタイミングと辛さの関係】");
+    if (stats.length) {
+      stats.forEach(function (s) {
+        lines.push("・" + s.label + "：記録" + s.count + "日、平均の辛さ " + s.avg.toFixed(1) + " / 5");
+      });
+    } else {
+      lines.push("・周期情報の登録なし（ピル服用中・生理不定期などのため）");
+    }
+    lines.push("");
+    lines.push("【よく出ている気分の症状】");
+    lines.push(moodList.length ? moodList.map(function (m) { return m.name + "（" + m.count + "日）"; }).join("、") : "記録なし");
+    lines.push("");
+    lines.push("【よく出ている身体の症状】");
+    lines.push(bodyList.length ? bodyList.map(function (m) { return m.name + "（" + m.count + "日）"; }).join("、") : "記録なし");
+    lines.push("");
+    lines.push("【試した薬・漢方・サプリの記録】");
+    if (meds.length) meds.forEach(function (l) { lines.push(l); });
+    else lines.push("記録なし");
+    lines.push("");
+    lines.push("【聞きたいこと（テンプレート）】");
+    lines.push("・この記録のパターンから、PMS/PMDDの可能性はありますか？");
+    lines.push("・現在の症状に対して、他にどんな治療の選択肢がありますか？");
+    lines.push("・今試している方法は、どのくらいの期間で効果を判断できますか？");
+    lines.push("・症状が悪化した場合、次回の受診を待たずに連絡してよい目安はありますか？");
+
+    var text = lines.join("\n");
+    return (
+      '<div class="output-card">' +
+      '<div class="oc-head"><h3>受診サマリー（紙で見せる用）</h3><button class="ghost copy-btn" type="button" data-target="summary-text">コピー</button></div>' +
+      '<div class="oc-body" id="summary-text">' + escapeHtml(text) + "</div>" +
+      "</div>"
+    );
+  }
+
+  function buildScriptCard() {
+    var p = state.profile || {};
+    var entries = state.entries;
+    var worst = topConcern(entries);
+    var moodTop = tally(entries, "mood").slice(0, 3).map(function (m) { return m.name; });
+    var worstPhaseLabel = "";
+    if (worst) {
+      var ph = cyclePhase(worst.date);
+      if (ph) worstPhaseLabel = ph.label;
+    }
+    var meds = [];
+    entries.forEach(function (e) {
+      e.meds.forEach(function (m) { if (meds.indexOf(m) === -1) meds.push(m); });
+    });
+
+    var script = [];
+    if (p.concerns && p.concerns.length) {
+      script.push("こんにちは。今日は「" + p.concerns[0] + "」について相談したくて来ました。");
+    } else {
+      script.push("こんにちは。今日は、生理周期に合わせて繰り返す症状について相談したくて来ました。");
+    }
+    if (worstPhaseLabel) {
+      script.push("症状の記録をつけてみたところ、特に「" + worstPhaseLabel + "」の時期が辛く、" + (moodTop.join("・") || "気分の変化") + "が強く出ています。");
+    } else if (moodTop.length) {
+      script.push("特に「" + moodTop.join("・") + "」が繰り返し出ています。");
+    }
+    if (meds.length) {
+      script.push("これまでに" + meds.join("・") + "を試したことがあります。合う合わないの実感も含めて、持ってきた記録を見ながらお話しできればと思います。");
+    }
+    script.push("今日は、こういった症状に対して他にどんな治療の選択肢があるのか、詳しく伺いたいです。");
+    script.push("（自分へのメモ：言い出しにくいこと——気分の落ち込みや性欲の変化なども、治療選びに関わる大事な情報。遠慮せず伝えて大丈夫）");
+
+    var text = script.join("\n\n");
+    return (
+      '<div class="output-card">' +
+      '<div class="oc-head"><h3>話す用の台本（受診前に読む用）</h3><button class="ghost copy-btn" type="button" data-target="script-text">コピー</button></div>' +
+      '<div class="oc-body" id="script-text">' + escapeHtml(text) + "</div>" +
+      "</div>"
+    );
+  }
+
+  function attachCopyButtons() {
+    document.querySelectorAll(".copy-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var target = document.getElementById(btn.dataset.target);
+        if (!target) return;
+        var text = target.textContent;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(
+            function () { toast("コピーしました"); },
+            function () { toast("コピーできませんでした"); }
+          );
+        } else {
+          toast("この環境ではコピーできません");
+        }
+      });
+    });
+  }
+
+  renderEntries();
+  renderPhaseChart();
+  renderMonthly();
+  renderStagePicker();
+  renderStageDisplay();
+
+  // 登録済みなら「今日の記録」を最初に表示（基本情報はタブからいつでも編集可能）
+  var p0 = state.profile || {};
+  if (p0.saved || p0.lastPeriod || p0.menarche || p0.cycleLen) {
+    activateTab("log");
+  }
+})();
+</script>
+</body>
+</html>
