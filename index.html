@@ -205,7 +205,10 @@
   select { appearance: auto; }
   textarea { resize: vertical; min-height: 64px; }
   input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  input[type="date"] { min-width: 0; max-width: 100%; }
   .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .row2 > .field { min-width: 0; }
+  .field { min-width: 0; }
 
   .chipset { display: flex; flex-wrap: wrap; gap: 8px; }
   .chip { position: relative; }
