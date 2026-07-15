@@ -567,7 +567,8 @@
   }
   textarea.mt-journal {
     width: 100%;
-    min-height: 46vh;
+    min-height: 28vh;
+    max-height: 40vh;
     border: none;
     background: transparent;
     color: var(--text);
@@ -579,6 +580,17 @@
   }
   textarea.mt-journal:focus-visible { outline: none; }
   textarea.mt-journal::placeholder { color: var(--text-muted); }
+
+  .sc-next-wrap {
+    position: sticky;
+    bottom: 0;
+    display: flex;
+    gap: 10px;
+    margin-top: 16px;
+    padding-top: 12px;
+    padding-bottom: max(4px, env(safe-area-inset-bottom));
+    background: var(--bg);
+  }
 
   .stage-note {
     font-size: 12.5px;
@@ -1193,7 +1205,7 @@
       var jDate = flowAnswers.journalDate || q.dateDefault;
       html += '<div class="mt-date-pill"><input type="date" id="flow-journal-date" value="' + escapeHtml(jDate) + '"></div>';
       html += '<textarea id="flow-input" class="mt-journal" placeholder="今の気持ちを書き出してみましょう"></textarea>';
-      html += '<button class="primary" id="flow-next-btn" type="button" style="margin-top:16px; width:100%">次へ</button>';
+      html += '<div class="sc-next-wrap"><button class="primary" id="flow-next-btn" type="button" style="width:100%">次へ</button></div>';
     } else if (q.type === "choice") {
       var current = flowAnswers[q.id];
       html += '<div class="sc-options">' + q.options.map(function (opt, i) {
@@ -1215,23 +1227,23 @@
           "・いのちの電話　0570-783-556<br />" +
           "今すぐ危険を感じるときは、119番や医療機関に直接連絡してください。</div>";
       }
-      html += '<button class="primary" id="flow-next-btn" type="button" style="margin-top:16px; width:100%">次へ</button>';
+      html += '<div class="sc-next-wrap"><button class="primary" id="flow-next-btn" type="button" style="width:100%">次へ</button></div>';
     } else if (q.type === "number") {
       var numVal = flowAnswers[q.id] != null ? flowAnswers[q.id] : "";
       html += '<input type="number" id="flow-input" inputmode="numeric" placeholder="' + escapeHtml(q.placeholder || "") + '" value="' + escapeHtml(String(numVal)) + '">';
-      html += '<div style="display:flex; gap:10px; margin-top:16px">' +
+      html += '<div class="sc-next-wrap">' +
         (q.required ? "" : '<button class="ghost" id="flow-skip-btn" type="button" style="flex:1">スキップ</button>') +
         '<button class="primary" id="flow-next-btn" type="button" style="flex:1">次へ</button></div>';
     } else if (q.type === "date") {
       var dateVal = flowAnswers[q.id] || "";
       html += '<input type="date" id="flow-input" value="' + escapeHtml(dateVal) + '">';
-      html += '<div style="display:flex; gap:10px; margin-top:16px">' +
+      html += '<div class="sc-next-wrap">' +
         (q.required ? "" : '<button class="ghost" id="flow-skip-btn" type="button" style="flex:1">スキップ</button>') +
         '<button class="primary" id="flow-next-btn" type="button" style="flex:1">次へ</button></div>';
     } else if (q.type === "text") {
       var textVal = flowAnswers[q.id] || "";
       html += '<textarea id="flow-input" rows="4">' + escapeHtml(textVal) + "</textarea>";
-      html += '<div style="display:flex; gap:10px; margin-top:16px">' +
+      html += '<div class="sc-next-wrap">' +
         '<button class="ghost" id="flow-skip-btn" type="button" style="flex:1">スキップ</button>' +
         '<button class="primary" id="flow-next-btn" type="button" style="flex:1">次へ</button></div>';
     }
