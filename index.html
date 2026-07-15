@@ -1281,6 +1281,8 @@
   }
 
   // ---------- Quick check-in（今日の記録を1問ずつ） ----------
+  var POSITIVE_MARKERS = ["気分が良い", "体調が良い"];
+
   function buildCheckinQuestions() {
     var qs = [
       { id: "date", type: "date", label: "日付を確認してください", sub: "普段は今日の日付のままでOKです。過去の記録を追加したいときは変更してください。", default: new Date().toISOString().slice(0, 10) }
@@ -1290,15 +1292,15 @@
     }
     qs.push(
       {
-        id: "mood", type: "multichoice", label: "気分の症状はありますか？",
+        id: "mood", type: "multichoice", label: "今日の気分はどうですか？",
         sub: "当てはまるものをすべて選んでください。なければ「次へ」で進めます。",
-        options: ["イライラ", "気分の落ち込み", "不安感", "涙もろい", "攻撃的になる", "感覚過敏（音・光）", "集中力の低下", "希死念慮"],
+        options: ["気分が良い", "イライラ", "気分の落ち込み", "不安感", "涙もろい", "攻撃的になる", "感覚過敏（音・光）", "集中力の低下", "希死念慮"],
         crisisOption: "希死念慮"
       },
       {
-        id: "body", type: "multichoice", label: "身体の症状はありますか？",
+        id: "body", type: "multichoice", label: "今日の体調はどうですか？",
         sub: "当てはまるものをすべて選んでください。なければ「次へ」で進めます。",
-        options: ["頭痛", "腹痛・下腹部痛", "腰痛", "胸の張り", "倦怠感", "めまい", "吐き気", "むくみ", "食欲の変化", "不眠・過眠"]
+        options: ["体調が良い", "頭痛", "腹痛・下腹部痛", "腰痛", "胸の張り", "倦怠感", "めまい", "吐き気", "むくみ", "食欲の変化", "不眠・過眠"]
       },
       { id: "impact", type: "choice", label: "今日の症状は、生活にどれくらい影響していますか？", options: ["1（ほとんどない）", "2", "3", "4", "5（とても辛い）"] },
       {
@@ -1390,7 +1392,10 @@
   function tally(entries, key) {
     var counts = {};
     entries.forEach(function (e) {
-      (e[key] || []).forEach(function (v) { counts[v] = (counts[v] || 0) + 1; });
+      (e[key] || []).forEach(function (v) {
+        if (POSITIVE_MARKERS.indexOf(v) !== -1) return;
+        counts[v] = (counts[v] || 0) + 1;
+      });
     });
     return Object.keys(counts)
       .sort(function (a, b) { return counts[b] - counts[a]; })
@@ -1425,7 +1430,8 @@
   function topConcern(entries) {
     if (!entries.length) return null;
     var worst = entries.slice().sort(function (a, b) { return b.impact - a.impact; })[0];
-    return { date: worst.date, impact: worst.impact, symptoms: worst.mood.concat(worst.body) };
+    var symptoms = worst.mood.concat(worst.body).filter(function (v) { return POSITIVE_MARKERS.indexOf(v) === -1; });
+    return { date: worst.date, impact: worst.impact, symptoms: symptoms };
   }
 
   // ---------- Phase chart ----------
@@ -1480,7 +1486,10 @@
 
     var symTally = {};
     latest.entries.forEach(function (e) {
-      e.mood.concat(e.body).forEach(function (s) { symTally[s] = (symTally[s] || 0) + 1; });
+      e.mood.concat(e.body).forEach(function (s) {
+        if (POSITIVE_MARKERS.indexOf(s) !== -1) return;
+        symTally[s] = (symTally[s] || 0) + 1;
+      });
     });
     var top = Object.keys(symTally)
       .sort(function (a, b) { return symTally[b] - symTally[a]; })
