@@ -676,93 +676,9 @@
   <section class="panel active" id="panel-log">
     <div class="card">
       <h2>今日の記録</h2>
-      <p class="sub">当てはまる症状をタップするだけでOKです。</p>
-
-      <div class="field">
-        <label class="field-label" for="l-date">日付</label>
-        <input type="date" id="l-date" />
-      </div>
-
-      <div class="field">
-        <span class="field-label">生理（記録したい人だけでOK）</span>
-        <div class="chipset">
-          <label class="chip"><input type="checkbox" id="l-period"><span>今日から生理が来た</span></label>
-        </div>
-      </div>
-
-      <div class="field">
-        <span class="field-label">気分の症状</span>
-        <div class="chipset" id="l-mood">
-          <label class="chip"><input type="checkbox" value="イライラ"><span>イライラ</span></label>
-          <label class="chip"><input type="checkbox" value="気分の落ち込み"><span>気分の落ち込み</span></label>
-          <label class="chip"><input type="checkbox" value="不安感"><span>不安感</span></label>
-          <label class="chip"><input type="checkbox" value="涙もろい"><span>涙もろい</span></label>
-          <label class="chip"><input type="checkbox" value="攻撃的になる"><span>攻撃的になる</span></label>
-          <label class="chip"><input type="checkbox" value="感覚過敏（音・光）"><span>感覚過敏（音・光）</span></label>
-          <label class="chip"><input type="checkbox" value="集中力の低下"><span>集中力の低下</span></label>
-          <label class="chip"><input type="checkbox" id="sui-check" value="希死念慮"><span>希死念慮</span></label>
-        </div>
-        <div class="crisis-note" id="crisis-note" hidden>
-          <strong>一人で抱えすぎないでください。</strong><br />
-          つらい気持ちが強いとき、こちらの相談窓口も利用できます。<br />
-          ・よりそいホットライン　0120-279-338（24時間・無料）<br />
-          ・いのちの電話　0570-783-556<br />
-          今すぐ危険を感じるときは、119番や医療機関に直接連絡してください。
-        </div>
-      </div>
-
-      <div class="field">
-        <span class="field-label">身体の症状</span>
-        <div class="chipset" id="l-body">
-          <label class="chip"><input type="checkbox" value="頭痛"><span>頭痛</span></label>
-          <label class="chip"><input type="checkbox" value="腹痛・下腹部痛"><span>腹痛・下腹部痛</span></label>
-          <label class="chip"><input type="checkbox" value="腰痛"><span>腰痛</span></label>
-          <label class="chip"><input type="checkbox" value="胸の張り"><span>胸の張り</span></label>
-          <label class="chip"><input type="checkbox" value="倦怠感"><span>倦怠感</span></label>
-          <label class="chip"><input type="checkbox" value="めまい"><span>めまい</span></label>
-          <label class="chip"><input type="checkbox" value="吐き気"><span>吐き気</span></label>
-          <label class="chip"><input type="checkbox" value="むくみ"><span>むくみ</span></label>
-          <label class="chip"><input type="checkbox" value="食欲の変化"><span>食欲の変化</span></label>
-          <label class="chip"><input type="checkbox" value="不眠・過眠"><span>不眠・過眠</span></label>
-        </div>
-      </div>
-
-      <div class="field">
-        <span class="field-label">生活への影響度</span>
-        <div class="range-wrap">
-          <span class="range-edge">平気</span>
-          <input type="range" id="l-impact" min="1" max="5" value="3" aria-label="生活への影響度" />
-          <span class="range-edge">辛い</span>
-          <span class="range-val" id="l-impact-val">3</span>
-        </div>
-      </div>
+      <p class="sub">1問ずつ、タップするだけで記録できます（1分程度）。</p>
+      <button class="primary" id="checkin-start" type="button">クイックチェックイン</button>
     </div>
-
-    <div class="card">
-      <h2>今日使った薬・漢方・サプリ</h2>
-      <p class="sub">複数選べます。効果や副作用があればメモしてください。</p>
-      <div class="field">
-        <div class="chipset" id="l-meds">
-          <label class="chip"><input type="checkbox" value="ヤーズフレックス"><span>ヤーズフレックス</span></label>
-          <label class="chip"><input type="checkbox" value="ジエノゲスト"><span>ジエノゲスト</span></label>
-          <label class="chip"><input type="checkbox" value="ミニピル"><span>ミニピル</span></label>
-          <label class="chip"><input type="checkbox" value="ジェミーナ"><span>ジェミーナ</span></label>
-          <label class="chip"><input type="checkbox" value="ドロエチ／アスカ"><span>ドロエチ／アスカ</span></label>
-          <label class="chip"><input type="checkbox" value="アリッサ"><span>アリッサ</span></label>
-          <label class="chip"><input type="checkbox" value="SSRI/SNRI"><span>SSRI/SNRI</span></label>
-          <label class="chip"><input type="checkbox" value="気分安定薬"><span>気分安定薬</span></label>
-          <label class="chip"><input type="checkbox" value="漢方"><span>漢方</span></label>
-          <label class="chip"><input type="checkbox" value="抗不安薬・頓服"><span>抗不安薬・頓服</span></label>
-          <label class="chip"><input type="checkbox" value="サプリ"><span>サプリ</span></label>
-        </div>
-      </div>
-      <div class="field">
-        <label class="field-label" for="l-medmemo">メモ（薬名・効果・副作用など自由に）</label>
-        <textarea id="l-medmemo" placeholder="例: ジエノゲスト3ヶ月目、お腹の張りが強い"></textarea>
-      </div>
-    </div>
-
-    <button class="primary" id="save-entry" type="button">この日の記録を保存</button>
   </section>
 
   <!-- HISTORY -->
@@ -921,7 +837,6 @@
   function activateTab(name) {
     tabBtns.forEach(function (b) { b.classList.toggle("active", b.dataset.tab === name); });
     panels.forEach(function (p) { p.classList.toggle("active", p.id === "panel-" + name); });
-    if (name === "log") document.getElementById("l-date").valueAsDate = new Date();
     if (name === "profile") renderSelfCheckLast();
     if (name === "history") { renderEntries(); renderStageDisplay(); }
     if (name === "guide") renderStagePicker();
@@ -930,16 +845,6 @@
   tabBtns.forEach(function (btn) {
     btn.addEventListener("click", function () { activateTab(btn.dataset.tab); });
   });
-
-  // ---------- Range display ----------
-  var impactInput = document.getElementById("l-impact");
-  var impactVal = document.getElementById("l-impact-val");
-  impactInput.addEventListener("input", function () { impactVal.textContent = impactInput.value; });
-
-  // ---------- Crisis note ----------
-  var suiCheck = document.getElementById("sui-check");
-  var crisisNote = document.getElementById("crisis-note");
-  suiCheck.addEventListener("change", function () { crisisNote.hidden = !suiCheck.checked; });
 
   // ---------- Profile ----------
   function fillProfileForm() {
@@ -1143,6 +1048,7 @@
   function flowRender() {
     var total = flowQuestions.length;
     var q = flowQuestions[flowIndex];
+    if (flowAnswers[q.id] === undefined && q.default !== undefined) flowAnswers[q.id] = q.default;
     document.getElementById("flow-progress-fill").style.width = Math.round((flowIndex / total) * 100) + "%";
     document.getElementById("flow-progress-label").textContent = (flowIndex + 1) + " / " + total;
     document.getElementById("flow-prev").style.visibility = flowIndex === 0 ? "hidden" : "visible";
@@ -1163,6 +1069,15 @@
         var sel = currentArr.indexOf(opt) !== -1 ? " selected" : "";
         return '<button type="button" class="sc-option' + sel + '" data-value="' + escapeHtml(opt) + '">' + escapeHtml(opt) + "</button>";
       }).join("") + "</div>";
+      if (q.crisisOption) {
+        var showCrisis = currentArr.indexOf(q.crisisOption) !== -1;
+        html += '<div class="crisis-note" id="flow-crisis-note"' + (showCrisis ? "" : " hidden") + '>' +
+          "<strong>一人で抱えすぎないでください。</strong><br />" +
+          "つらい気持ちが強いとき、こちらの相談窓口も利用できます。<br />" +
+          "・よりそいホットライン　0120-279-338（24時間・無料）<br />" +
+          "・いのちの電話　0570-783-556<br />" +
+          "今すぐ危険を感じるときは、119番や医療機関に直接連絡してください。</div>";
+      }
       html += '<button class="primary" id="flow-next-btn" type="button" style="margin-top:16px; width:100%">次へ</button>';
     } else if (q.type === "number") {
       var numVal = flowAnswers[q.id] != null ? flowAnswers[q.id] : "";
@@ -1202,6 +1117,10 @@
           if (idx === -1) arr.push(v); else arr.splice(idx, 1);
           flowAnswers[q.id] = arr;
           btn.classList.toggle("selected");
+          if (q.crisisOption) {
+            var note = document.getElementById("flow-crisis-note");
+            if (note) note.hidden = arr.indexOf(q.crisisOption) === -1;
+          }
         });
       });
       document.getElementById("flow-next-btn").addEventListener("click", flowNext);
@@ -1289,47 +1208,48 @@
     return { dayInCycle: dayInCycle, label: label, cls: PHASE_CLASS[label] };
   }
 
-  // ---------- Log entry ----------
-  document.getElementById("l-date").valueAsDate = new Date();
-
-  // アプリを開いたまま（またはホーム画面から復帰して）日付が変わった場合、
-  // 日付欄を自動で当日に更新する。iOSのホーム画面アプリはバックグラウンドで
-  // タイマーが止まるため、setIntervalだけでなく「再びアクティブになった瞬間」も検知する。
-  var lastKnownToday = new Date().toDateString();
-  function refreshDateIfStale() {
-    var todayStr = new Date().toDateString();
-    if (todayStr !== lastKnownToday) {
-      var dEl = document.getElementById("l-date");
-      if (dEl.valueAsDate && dEl.valueAsDate.toDateString() === lastKnownToday) {
-        dEl.valueAsDate = new Date();
-      }
-      lastKnownToday = todayStr;
+  // ---------- Quick check-in（今日の記録を1問ずつ） ----------
+  function buildCheckinQuestions() {
+    var qs = [
+      { id: "date", type: "date", label: "日付を確認してください", sub: "普段は今日の日付のままでOKです。過去の記録を追加したいときは変更してください。", default: new Date().toISOString().slice(0, 10) }
+    ];
+    if ((state.profile || {}).pillHistory !== "現在服用中") {
+      qs.push({ id: "period", type: "choice", label: "今日から生理が来ましたか？", options: ["はい", "いいえ"] });
     }
+    qs.push(
+      {
+        id: "mood", type: "multichoice", label: "気分の症状はありますか？",
+        sub: "当てはまるものをすべて選んでください。なければ「次へ」で進めます。",
+        options: ["イライラ", "気分の落ち込み", "不安感", "涙もろい", "攻撃的になる", "感覚過敏（音・光）", "集中力の低下", "希死念慮"],
+        crisisOption: "希死念慮"
+      },
+      {
+        id: "body", type: "multichoice", label: "身体の症状はありますか？",
+        sub: "当てはまるものをすべて選んでください。なければ「次へ」で進めます。",
+        options: ["頭痛", "腹痛・下腹部痛", "腰痛", "胸の張り", "倦怠感", "めまい", "吐き気", "むくみ", "食欲の変化", "不眠・過眠"]
+      },
+      { id: "impact", type: "choice", label: "今日の症状は、生活にどれくらい影響していますか？", options: ["1（ほとんどない）", "2", "3", "4", "5（とても辛い）"] },
+      {
+        id: "meds", type: "multichoice", label: "今日使った薬・漢方・サプリはありますか？",
+        sub: "当てはまるものをすべて選んでください。なければ「次へ」で進めます。",
+        options: ["ヤーズフレックス", "ジエノゲスト", "ミニピル", "ジェミーナ", "ドロエチ／アスカ", "アリッサ", "SSRI/SNRI", "気分安定薬", "漢方", "抗不安薬・頓服", "サプリ"]
+      },
+      { id: "memo", type: "text", label: "その他、メモしておきたいことがあれば", sub: "薬の効果や副作用など、自由に。任意項目です。" }
+    );
+    return qs;
   }
-  setInterval(refreshDateIfStale, 60000);
-  document.addEventListener("visibilitychange", function () {
-    if (document.visibilityState === "visible") refreshDateIfStale();
-  });
-  window.addEventListener("pageshow", refreshDateIfStale);
-  window.addEventListener("focus", refreshDateIfStale);
 
-  document.getElementById("save-entry").addEventListener("click", function () {
-    var date = document.getElementById("l-date").value;
-    if (!date) { toast("日付を入力してください"); return; }
-    var mood = [], body = [], meds = [];
-    document.querySelectorAll("#l-mood input:checked").forEach(function (cb) { mood.push(cb.value); });
-    document.querySelectorAll("#l-body input:checked").forEach(function (cb) { body.push(cb.value); });
-    document.querySelectorAll("#l-meds input:checked").forEach(function (cb) { meds.push(cb.value); });
-
-    var periodStart = document.getElementById("l-period").checked;
+  function onCheckinComplete(answers) {
+    var date = answers.date || new Date().toISOString().slice(0, 10);
+    var periodStart = answers.period === 0;
     var entry = {
       date: date,
       periodStart: periodStart,
-      mood: mood,
-      body: body,
-      impact: parseInt(impactInput.value, 10) || 3,
-      meds: meds,
-      medMemo: document.getElementById("l-medmemo").value
+      mood: answers.mood || [],
+      body: answers.body || [],
+      impact: (answers.impact != null ? answers.impact : 2) + 1,
+      meds: answers.meds || [],
+      medMemo: answers.memo || ""
     };
 
     state.entries = state.entries.filter(function (e) { return e.date !== date; });
@@ -1345,14 +1265,13 @@
     }
 
     saveState();
+    flowClose();
+    activateTab("history");
     toast("記録を保存しました");
+  }
 
-    document.querySelectorAll("#l-mood input, #l-body input, #l-meds input").forEach(function (cb) { cb.checked = false; });
-    document.getElementById("l-period").checked = false;
-    document.getElementById("l-medmemo").value = "";
-    impactInput.value = 3;
-    impactVal.textContent = "3";
-    crisisNote.hidden = true;
+  document.getElementById("checkin-start").addEventListener("click", function () {
+    flowStart(buildCheckinQuestions(), onCheckinComplete);
   });
 
   // ---------- Entry list ----------
