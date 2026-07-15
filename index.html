@@ -642,23 +642,22 @@
         <div class="cycle-dots" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
         <div class="eyebrow">for gynecology visits</div>
         <h1>PMSノート</h1>
-        <p>毎日の記録から、受診のとき医師に見せるサマリーと、診察室で話す用の台本を自動で作ります。</p>
+        <p>PMS・PMDDのセルフチェックをして、受診のとき医師に見せるサマリーと、診察室で話す用の台本を自動で作ります。</p>
       </div>
       <div class="menu-wrap">
         <button class="menu-btn" id="menu-btn" type="button" aria-label="メニュー" aria-expanded="false">&#9776;</button>
         <div class="menu-dropdown" id="menu-dropdown" hidden>
           <button class="menu-item tab-btn" data-tab="profile" type="button">基本情報</button>
           <button class="menu-item tab-btn" data-tab="guide" type="button">ガイド</button>
-          <div class="menu-version">v0.17</div>
+          <div class="menu-version">v0.18</div>
         </div>
       </div>
     </div>
   </header>
 
   <nav class="tabs">
-    <button class="tab-btn active" data-tab="log" type="button">今日の記録</button>
-    <button class="tab-btn" data-tab="history" type="button">記録一覧</button>
-    <button class="tab-btn" data-tab="summary" type="button">サマリー</button>
+    <button class="tab-btn active" data-tab="home" type="button">セルフチェック</button>
+    <button class="tab-btn" data-tab="record" type="button">記録（任意）</button>
   </nav>
 
   <!-- PROFILE -->
@@ -777,21 +776,51 @@
     </div>
   </section>
 
-  <!-- LOG -->
-  <section class="panel active" id="panel-log">
+  <!-- HOME (self-check + script) -->
+  <section class="panel active" id="panel-home">
     <div class="card">
-      <h2>今日の記録</h2>
-      <p class="sub">このタブを開くと記録が始まります。</p>
+      <h2>PMS・PMDDセルフチェック</h2>
+      <p class="sub">月経前の症状について15問に答えると、よくあるパターンとの近さがわかります。診断ではなく、婦人科への相談を検討する目安です（1〜2分）。</p>
+      <div id="home-check-result"></div>
+      <button class="primary" id="home-check-btn" type="button">セルフチェックをはじめる</button>
     </div>
+
+    <div class="card">
+      <h2>受診サマリー・トークスクリプトを作る</h2>
+      <p class="sub">チェック結果・基本情報・（あれば）日々の記録から、医師に見せるサマリーと、診察室で話す用の台本を作ります。コピーして印刷やメモアプリに貼り付けられます。</p>
+      <button class="primary" id="gen-btn" type="button">生成する</button>
+      <p class="disclaimer">このツールは記録の整理と受診準備の補助であり、診断や治療の推奨ではありません。実際の治療方針は必ず医師にご相談ください。データはこの端末のブラウザ内にのみ保存されます。</p>
+    </div>
+
+    <div id="output-area"></div>
   </section>
 
-  <!-- HISTORY -->
-  <section class="panel" id="panel-history">
+  <!-- RECORD (optional daily log + list + trends) -->
+  <section class="panel" id="panel-record">
+    <div class="card">
+      <h2>症状の記録（任意）</h2>
+      <p class="sub">続けて記録すると、周期と症状のパターンが見えて、サマリーの内容が充実します。毎日でなくても大丈夫です。</p>
+      <button class="primary" id="record-start" type="button">今日の記録をつける</button>
+    </div>
+
     <div class="card">
       <h2>記録一覧</h2>
       <div id="stage-display" class="stage-note" hidden></div>
       <p class="sub">周期の何日目か・どのフェーズかを自動でタグ付けしています。</p>
       <div class="entry-list" id="entry-list"></div>
+    </div>
+
+    <div class="card">
+      <h2>あなたの傾向（月次）</h2>
+      <p class="sub" id="monthly-sub">記録が増えると、月ごとの傾向が表示されます。</p>
+      <div id="monthly-stars"></div>
+      <p class="disclaimer" id="monthly-followup" style="display:none"></p>
+    </div>
+
+    <div class="card">
+      <h2>周期のフェーズ × 辛さ</h2>
+      <p class="sub">記録から自動集計した、フェーズごとの平均の辛さです。</p>
+      <div class="phase-chart" id="phase-chart"></div>
     </div>
   </section>
 
@@ -822,7 +851,7 @@
 
     <div class="card">
       <h2>今のご自身の状況</h2>
-      <p class="sub">当てはまるものを選んでおくと、「記録一覧」タブの上に表示されます。これは自己申告のメモであり、アプリが判定するものではありません。</p>
+      <p class="sub">当てはまるものを選んでおくと、「記録」タブの上に表示されます。これは自己申告のメモであり、アプリが判定するものではありません。</p>
       <div class="chipset" id="stage-picker">
         <label class="chip"><input type="radio" name="stage" value="婦人科受診前"><span>婦人科受診前</span></label>
         <label class="chip"><input type="radio" name="stage" value="受診・検査中"><span>受診・検査中</span></label>
@@ -833,30 +862,6 @@
     </div>
   </section>
 
-  <!-- SUMMARY -->
-  <section class="panel" id="panel-summary">
-    <div class="card">
-      <h2>あなたの傾向（月次）</h2>
-      <p class="sub" id="monthly-sub">記録が増えると、月ごとの傾向が表示されます。</p>
-      <div id="monthly-stars"></div>
-      <p class="disclaimer" id="monthly-followup" style="display:none"></p>
-    </div>
-
-    <div class="card">
-      <h2>周期のフェーズ × 辛さ</h2>
-      <p class="sub">記録から自動集計した、フェーズごとの平均の辛さです。</p>
-      <div class="phase-chart" id="phase-chart"></div>
-    </div>
-
-    <div class="card">
-      <h2>受診サマリー・トークスクリプトを作る</h2>
-      <p class="sub">記録済みのデータから自動生成します。生成した文章はコピーして、印刷やメモアプリへの貼り付けに使えます。</p>
-      <button class="primary" id="gen-btn" type="button">生成する</button>
-      <p class="disclaimer">このツールは記録の整理と受診準備の補助であり、診断や治療の推奨ではありません。実際の治療方針は必ず医師にご相談ください。データはこの端末のブラウザ内にのみ保存されます。</p>
-    </div>
-
-    <div id="output-area"></div>
-  </section>
 </div>
 
 <div class="sc-overlay" id="flow-overlay" hidden>
@@ -939,11 +944,10 @@
   function activateTab(name) {
     tabBtns.forEach(function (b) { b.classList.toggle("active", b.dataset.tab === name); });
     panels.forEach(function (p) { p.classList.toggle("active", p.id === "panel-" + name); });
-    if (name === "log") flowStart(buildCheckinQuestions(), onCheckinComplete);
+    if (name === "home") renderHomeCheck();
     if (name === "profile") renderSelfCheckLast();
-    if (name === "history") { renderEntries(); renderStageDisplay(); }
+    if (name === "record") { renderEntries(); renderStageDisplay(); renderPhaseChart(); renderMonthly(); }
     if (name === "guide") renderStagePicker();
-    if (name === "summary") { renderPhaseChart(); renderMonthly(); }
   }
   tabBtns.forEach(function (btn) {
     btn.addEventListener("click", function () { activateTab(btn.dataset.tab); });
@@ -1116,6 +1120,36 @@
     } else {
       el.style.display = "none";
     }
+  }
+
+  function renderHomeCheck() {
+    var box = document.getElementById("home-check-result");
+    var btn = document.getElementById("home-check-btn");
+    var sc = state.selfCheck;
+    if (sc && sc.date) {
+      box.innerHTML =
+        '<div class="sc-result" style="margin:0 0 14px"><strong>' + escapeHtml(sc.label) + "</strong>" +
+        escapeHtml(formatDateJp(sc.date)) + " のセルフチェック結果です。症状は月によって変わることもあるので、気になるときはまた試してみてください。</div>";
+      btn.textContent = "もう一度チェックする";
+    } else {
+      box.innerHTML = "";
+      btn.textContent = "セルフチェックをはじめる";
+    }
+  }
+
+  function startSelfCheckFlow() {
+    flowStart(SC_QUESTIONS, function (answers) {
+      var result = computeSelfCheckResult(answers);
+      state.selfCheck = { date: new Date().toISOString().slice(0, 10), level: result.level, label: result.label };
+      saveState();
+      renderSelfCheckLast();
+      renderHomeCheck();
+      flowRenderResult(result.label, result.message, "この結果でトークスクリプトを作る", function () {
+        flowClose();
+        activateTab("home");
+        document.getElementById("gen-btn").click();
+      });
+    });
   }
 
   // ---------- Onboarding questions (basic info) ----------
@@ -1347,22 +1381,16 @@
     saveState();
     fillProfileForm();
     renderSelfCheckLast();
-    flowRenderResult(result.label, result.message, "記録をはじめる", function () {
+    flowRenderResult(result.label, result.message, "この結果でトークスクリプトを作る", function () {
       flowClose();
-      activateTab("log");
+      activateTab("home");
+      document.getElementById("gen-btn").click();
     });
   }
 
   // ---------- Self-check retake (from 基本情報タブ) ----------
-  document.getElementById("selfcheck-retake").addEventListener("click", function () {
-    flowStart(SC_QUESTIONS, function (answers) {
-      var result = computeSelfCheckResult(answers);
-      state.selfCheck = { date: new Date().toISOString().slice(0, 10), level: result.level, label: result.label };
-      saveState();
-      renderSelfCheckLast();
-      flowRenderResult(result.label, result.message, "閉じる", function () { flowClose(); });
-    });
-  });
+  document.getElementById("selfcheck-retake").addEventListener("click", startSelfCheckFlow);
+  document.getElementById("home-check-btn").addEventListener("click", startSelfCheckFlow);
 
   // ---------- Cycle phase calc ----------
   function cyclePhase(dateStr) {
@@ -1440,16 +1468,20 @@
 
     saveState();
     flowClose();
-    activateTab("history");
+    activateTab("record");
     toast("記録を保存しました");
   }
+
+  document.getElementById("record-start").addEventListener("click", function () {
+    flowStart(buildCheckinQuestions(), onCheckinComplete);
+  });
 
   // ---------- Entry list ----------
   function renderEntries() {
     var list = document.getElementById("entry-list");
     list.innerHTML = "";
     if (!state.entries.length) {
-      list.innerHTML = '<div class="empty">まだ記録がありません。<br>「今日の記録」タブから記録してみてください。</div>';
+      list.innerHTML = '<div class="empty">まだ記録がありません。<br>上の「今日の記録をつける」から記録してみてください。</div>';
       return;
     }
     var sorted = state.entries.slice().sort(function (a, b) { return b.date.localeCompare(a.date); });
@@ -1625,10 +1657,6 @@
   // ---------- Summary + script generation ----------
   document.getElementById("gen-btn").addEventListener("click", function () {
     var out = document.getElementById("output-area");
-    if (!state.entries.length) {
-      out.innerHTML = '<div class="empty">記録がまだありません。まず「今日の記録」から数日分入力してください。</div>';
-      return;
-    }
     out.innerHTML = buildSummaryCard() + buildScriptCard();
     attachCopyButtons();
     out.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -1642,11 +1670,13 @@
     var stats = phaseStats(entries);
     var meds = medHistory(entries);
     var worst = topConcern(entries);
-    var first = entries[0].date;
-    var last = entries[entries.length - 1].date;
 
     var lines = [];
-    lines.push("■ 記録期間：" + formatDateJp(first) + "〜" + formatDateJp(last) + "（" + entries.length + "日分）");
+    if (entries.length) {
+      lines.push("■ 記録期間：" + formatDateJp(entries[0].date) + "〜" + formatDateJp(entries[entries.length - 1].date) + "（" + entries.length + "日分）");
+    } else {
+      lines.push("■ セルフチェックと基本情報をもとにしたサマリーです（日々の症状記録はこれから）");
+    }
     lines.push("");
     lines.push("【基本情報】");
     if (p.age) lines.push("年齢：" + p.age + "歳");
@@ -1661,32 +1691,40 @@
     if (p.concerns && p.concerns.length) lines.push("今の悩み：" + p.concerns.join("、"));
     if (p.history) lines.push("既往歴・その他：" + p.history);
     lines.push("");
-    lines.push("【今回、一番困っていること】");
-    if (worst) {
-      lines.push(formatDateJp(worst.date) + "頃が特に辛く（辛さ " + worst.impact + "/5）、症状は「" + (worst.symptoms.join("・") || "記録なし") + "」でした。");
+    if (state.selfCheck && state.selfCheck.date) {
+      lines.push("【セルフチェックの結果（簡易スクリーニング）】");
+      lines.push(formatDateJp(state.selfCheck.date) + "実施：" + state.selfCheck.label);
+      lines.push("※アプリ内の自己回答によるもので、診断ではありません。");
+      lines.push("");
     }
-    lines.push("");
+    if (worst) {
+      lines.push("【今回、一番困っていること】");
+      lines.push(formatDateJp(worst.date) + "頃が特に辛く（辛さ " + worst.impact + "/5）、症状は「" + (worst.symptoms.join("・") || "記録なし") + "」でした。");
+      lines.push("");
+    }
     var periodDates = entries.filter(function (e) { return e.periodStart; }).map(function (e) { return formatDateJp(e.date); });
     if (periodDates.length) {
       lines.push("【生理開始日の記録】");
       lines.push(periodDates.join("、"));
       lines.push("");
     }
-    lines.push("【周期のタイミングと辛さの関係】");
-    if (stats.length) {
-      stats.forEach(function (s) {
-        lines.push("・" + s.label + "：記録" + s.count + "日、平均の辛さ " + s.avg.toFixed(1) + " / 5");
-      });
-    } else {
-      lines.push("・周期情報の登録なし（ピル服用中・生理不定期などのため）");
+    if (entries.length) {
+      lines.push("【周期のタイミングと辛さの関係】");
+      if (stats.length) {
+        stats.forEach(function (s) {
+          lines.push("・" + s.label + "：記録" + s.count + "日、平均の辛さ " + s.avg.toFixed(1) + " / 5");
+        });
+      } else {
+        lines.push("・周期情報の登録なし（ピル服用中・生理不定期などのため）");
+      }
+      lines.push("");
+      lines.push("【よく出ている気分の症状】");
+      lines.push(moodList.length ? moodList.map(function (m) { return m.name + "（" + m.count + "日）"; }).join("、") : "記録なし");
+      lines.push("");
+      lines.push("【よく出ている身体の症状】");
+      lines.push(bodyList.length ? bodyList.map(function (m) { return m.name + "（" + m.count + "日）"; }).join("、") : "記録なし");
+      lines.push("");
     }
-    lines.push("");
-    lines.push("【よく出ている気分の症状】");
-    lines.push(moodList.length ? moodList.map(function (m) { return m.name + "（" + m.count + "日）"; }).join("、") : "記録なし");
-    lines.push("");
-    lines.push("【よく出ている身体の症状】");
-    lines.push(bodyList.length ? bodyList.map(function (m) { return m.name + "（" + m.count + "日）"; }).join("、") : "記録なし");
-    lines.push("");
     lines.push("【服用中の薬・漢方・サプリ】");
     if (p.currentMeds && p.currentMeds.length) lines.push(p.currentMeds.join("、"));
     else lines.push("記録なし");
@@ -1742,6 +1780,8 @@
       script.push("症状の記録をつけてみたところ、特に「" + worstPhaseLabel + "」の時期が辛く、" + (moodTop.join("・") || "気分の変化") + "が強く出ています。");
     } else if (moodTop.length) {
       script.push("特に「" + moodTop.join("・") + "」が繰り返し出ています。");
+    } else if (state.selfCheck && state.selfCheck.date && state.selfCheck.level !== "none") {
+      script.push("アプリでセルフチェックをしてみたところ、「" + state.selfCheck.label + "」という結果が出て、一度ちゃんと相談したいと思いました。");
     }
     if (currentMeds.length) {
       script.push("現在は" + currentMeds.join("・") + "を使っています。合う合わないの実感も含めて、持ってきた記録を見ながらお話しできればと思います。");
@@ -1785,6 +1825,7 @@
   renderStagePicker();
   renderStageDisplay();
   renderSelfCheckLast();
+  renderHomeCheck();
 
   // 既存ユーザー（旧バージョンで基本情報を保存済み）はオンボーディング済み扱いにする
   var p0 = state.profile || {};
@@ -1793,11 +1834,9 @@
     saveState();
   }
 
-  // 初回はオンボーディング（基本情報＋セルフチェックを一問ずつ）を表示、それ以外は今日の記録から開始
+  // 初回はオンボーディング（基本情報＋セルフチェックを一問ずつ）を表示
   if (!state.onboarded) {
     flowStart(ONBOARD_QUESTIONS.concat(SC_QUESTIONS), onOnboardComplete);
-  } else {
-    activateTab("log");
   }
 })();
 </script>
