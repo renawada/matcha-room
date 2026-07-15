@@ -1162,6 +1162,15 @@
     document.getElementById("flow-overlay").hidden = true;
     document.body.style.overflow = "";
   }
+  // iOS はキーボード表示時に入力欄を見せようとして画面を勝手にスクロールすることがあるため、
+  // フォーカスのたびに元の位置（先頭）に戻す
+  document.getElementById("flow-overlay").addEventListener("focusin", function () {
+    setTimeout(function () {
+      var overlay = document.getElementById("flow-overlay");
+      overlay.scrollTop = 0;
+      window.scrollTo(0, 0);
+    }, 60);
+  });
   function flowNext() {
     if (flowIndex < flowQuestions.length - 1) {
       flowIndex++;
@@ -1254,7 +1263,6 @@
       var journalInput = document.getElementById("flow-input");
       var journalDateInput = document.getElementById("flow-journal-date");
       journalInput.value = flowAnswers[q.id] || "";
-      journalInput.focus();
       document.getElementById("flow-next-btn").addEventListener("click", function () {
         flowAnswers[q.id] = journalInput.value.trim();
         flowAnswers.journalDate = journalDateInput.value || q.dateDefault;
