@@ -687,6 +687,23 @@
       </div>
 
       <div class="field">
+        <span class="field-label">現在服用している薬・漢方・サプリ</span>
+        <div class="chipset" id="p-currentmeds">
+          <label class="chip"><input type="checkbox" value="ヤーズフレックス"><span>ヤーズフレックス</span></label>
+          <label class="chip"><input type="checkbox" value="ジエノゲスト"><span>ジエノゲスト</span></label>
+          <label class="chip"><input type="checkbox" value="ミニピル"><span>ミニピル</span></label>
+          <label class="chip"><input type="checkbox" value="ジェミーナ"><span>ジェミーナ</span></label>
+          <label class="chip"><input type="checkbox" value="ドロエチ／アスカ"><span>ドロエチ／アスカ</span></label>
+          <label class="chip"><input type="checkbox" value="アリッサ"><span>アリッサ</span></label>
+          <label class="chip"><input type="checkbox" value="SSRI/SNRI"><span>SSRI/SNRI</span></label>
+          <label class="chip"><input type="checkbox" value="気分安定薬"><span>気分安定薬</span></label>
+          <label class="chip"><input type="checkbox" value="漢方"><span>漢方</span></label>
+          <label class="chip"><input type="checkbox" value="抗不安薬・頓服"><span>抗不安薬・頓服</span></label>
+          <label class="chip"><input type="checkbox" value="サプリ"><span>サプリ</span></label>
+        </div>
+      </div>
+
+      <div class="field">
         <span class="field-label">妊娠・出産・流産の経験</span>
         <div class="chipset" id="p-pregnancy">
           <label class="chip"><input type="checkbox" value="出産あり"><span>出産あり</span></label>
@@ -728,8 +745,78 @@
   <section class="panel active" id="panel-log">
     <div class="card">
       <h2>今日の記録</h2>
-      <p class="sub">1問ずつ、タップするだけで記録できます（1分程度）。</p>
-      <button class="primary" id="checkin-start" type="button">クイックチェックイン</button>
+      <p class="sub">今日はどんな一日でしたか？自由に書いてください。</p>
+      <div class="field">
+        <textarea id="j-text" rows="6" placeholder="例：朝から頭が痛くて、ちょっとイライラしやすかった。夜には落ち着いた。"></textarea>
+      </div>
+
+      <button class="ghost" id="j-toggle" type="button" aria-expanded="false">症状を選んで記録する（任意）</button>
+
+      <div id="j-detail" hidden>
+        <div class="field row2">
+          <div>
+            <label class="field-label" for="j-date">日付</label>
+            <input type="date" id="j-date" />
+          </div>
+          <div id="j-period-field">
+            <span class="field-label">生理</span>
+            <div class="chipset">
+              <label class="chip"><input type="checkbox" id="j-period"><span>今日から生理が来た</span></label>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="field-label">気分</span>
+          <div class="chipset" id="j-mood">
+            <label class="chip"><input type="checkbox" value="気分が良い"><span>気分が良い</span></label>
+            <label class="chip"><input type="checkbox" value="イライラ"><span>イライラ</span></label>
+            <label class="chip"><input type="checkbox" value="気分の落ち込み"><span>気分の落ち込み</span></label>
+            <label class="chip"><input type="checkbox" value="不安感"><span>不安感</span></label>
+            <label class="chip"><input type="checkbox" value="涙もろい"><span>涙もろい</span></label>
+            <label class="chip"><input type="checkbox" value="攻撃的になる"><span>攻撃的になる</span></label>
+            <label class="chip"><input type="checkbox" value="感覚過敏（音・光）"><span>感覚過敏（音・光）</span></label>
+            <label class="chip"><input type="checkbox" value="集中力の低下"><span>集中力の低下</span></label>
+            <label class="chip"><input type="checkbox" id="j-sui-check" value="希死念慮"><span>希死念慮</span></label>
+          </div>
+          <div class="crisis-note" id="j-crisis-note" hidden>
+            <strong>一人で抱えすぎないでください。</strong><br />
+            つらい気持ちが強いとき、こちらの相談窓口も利用できます。<br />
+            ・よりそいホットライン　0120-279-338（24時間・無料）<br />
+            ・いのちの電話　0570-783-556<br />
+            今すぐ危険を感じるときは、119番や医療機関に直接連絡してください。
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="field-label">身体</span>
+          <div class="chipset" id="j-body">
+            <label class="chip"><input type="checkbox" value="体調が良い"><span>体調が良い</span></label>
+            <label class="chip"><input type="checkbox" value="頭痛"><span>頭痛</span></label>
+            <label class="chip"><input type="checkbox" value="腹痛・下腹部痛"><span>腹痛・下腹部痛</span></label>
+            <label class="chip"><input type="checkbox" value="腰痛"><span>腰痛</span></label>
+            <label class="chip"><input type="checkbox" value="胸の張り"><span>胸の張り</span></label>
+            <label class="chip"><input type="checkbox" value="倦怠感"><span>倦怠感</span></label>
+            <label class="chip"><input type="checkbox" value="めまい"><span>めまい</span></label>
+            <label class="chip"><input type="checkbox" value="吐き気"><span>吐き気</span></label>
+            <label class="chip"><input type="checkbox" value="むくみ"><span>むくみ</span></label>
+            <label class="chip"><input type="checkbox" value="食欲の変化"><span>食欲の変化</span></label>
+            <label class="chip"><input type="checkbox" value="不眠・過眠"><span>不眠・過眠</span></label>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="field-label">生活への影響度</span>
+          <div class="range-wrap">
+            <span class="range-edge">平気</span>
+            <input type="range" id="j-impact" min="1" max="5" value="3" aria-label="生活への影響度" />
+            <span class="range-edge">辛い</span>
+            <span class="range-val" id="j-impact-val">3</span>
+          </div>
+        </div>
+      </div>
+
+      <button class="primary" id="j-save" type="button" style="margin-top:16px">記録を保存</button>
     </div>
   </section>
 
@@ -939,13 +1026,19 @@
         cb.checked = p.concerns.indexOf(cb.value) !== -1;
       });
     }
+    if (Array.isArray(p.currentMeds)) {
+      document.querySelectorAll("#p-currentmeds input").forEach(function (cb) {
+        cb.checked = p.currentMeds.indexOf(cb.value) !== -1;
+      });
+    }
   }
   fillProfileForm();
 
   document.getElementById("save-profile").addEventListener("click", function () {
-    var pregnancy = [], concerns = [];
+    var pregnancy = [], concerns = [], currentMeds = [];
     document.querySelectorAll("#p-pregnancy input:checked").forEach(function (cb) { pregnancy.push(cb.value); });
     document.querySelectorAll("#p-concerns input:checked").forEach(function (cb) { concerns.push(cb.value); });
+    document.querySelectorAll("#p-currentmeds input:checked").forEach(function (cb) { currentMeds.push(cb.value); });
     state.profile = {
       age: document.getElementById("p-age").value,
       menarche: document.getElementById("p-menarche").value,
@@ -957,10 +1050,12 @@
       history: document.getElementById("p-history").value,
       pregnancy: pregnancy,
       concerns: concerns,
+      currentMeds: currentMeds,
       stage: (state.profile || {}).stage || "",
       saved: true
     };
     saveState();
+    updateJPeriodVisibility();
     toast("基本情報を更新しました");
   });
 
@@ -1069,6 +1164,11 @@
     { id: "flow", type: "choice", label: "月経量の目安を教えてください", options: ["少なめ", "普通", "多め"] },
     { id: "pain", type: "choice", label: "月経痛の程度を教えてください", options: ["ほとんどない", "軽い", "鎮痛剤が必要", "日常生活に支障が出るほど重い"] },
     { id: "pillHistory", type: "choice", label: "ピルの服用歴を教えてください", options: ["服用したことがない", "現在服用中", "過去に服用し、中止した", "服用を検討中"] },
+    {
+      id: "currentMeds", type: "multichoice", label: "現在服用している薬・漢方・サプリはありますか？",
+      sub: "複数選択できます。あとから「基本情報」タブでいつでも変更できます。",
+      options: ["ヤーズフレックス", "ジエノゲスト", "ミニピル", "ジェミーナ", "ドロエチ／アスカ", "アリッサ", "SSRI/SNRI", "気分安定薬", "漢方", "抗不安薬・頓服", "サプリ"]
+    },
     { id: "pregnancy", type: "multichoice", label: "妊娠・出産・流産の経験について、当てはまるものを選んでください", sub: "複数選択できます。当てはまらなければ「次へ」でスキップできます。", options: ["出産あり", "流産あり", "妊娠経験なし", "現在妊娠希望"] },
     { id: "concerns", type: "multichoice", label: "今、一番の悩みは何ですか？", sub: "複数選択できます。", options: ["気分の落ち込み・イライラが辛い", "生理痛がひどい", "経血量が多い・長引く", "仕事や日常生活に支障が出ている", "どの科に行けばいいか分からない", "治療の選択肢を知りたい"] },
     { id: "history", type: "text", label: "これまでの受診歴や、伝えておきたいことがあれば教えてください", sub: "任意項目です。あとから編集もできます。" }
@@ -1230,6 +1330,7 @@
       flow: choiceLabel("flow"),
       pain: choiceLabel("pain"),
       pillHistory: choiceLabel("pillHistory"),
+      currentMeds: answers.currentMeds || [],
       pregnancy: answers.pregnancy || [],
       concerns: answers.concerns || [],
       history: answers.history || "",
@@ -1280,50 +1381,76 @@
     return { dayInCycle: dayInCycle, label: label, cls: PHASE_CLASS[label] };
   }
 
-  // ---------- Quick check-in（今日の記録を1問ずつ） ----------
+  // ---------- 今日の記録（ジャーナリング＋任意の症状選択） ----------
   var POSITIVE_MARKERS = ["気分が良い", "体調が良い"];
 
-  function buildCheckinQuestions() {
-    var qs = [
-      { id: "date", type: "date", label: "日付を確認してください", sub: "普段は今日の日付のままでOKです。過去の記録を追加したいときは変更してください。", default: new Date().toISOString().slice(0, 10) }
-    ];
-    if ((state.profile || {}).pillHistory !== "現在服用中") {
-      qs.push({ id: "period", type: "choice", label: "今日から生理が来ましたか？", options: ["はい", "いいえ"] });
-    }
-    qs.push(
-      {
-        id: "mood", type: "multichoice", label: "今日の気分はどうですか？",
-        sub: "当てはまるものをすべて選んでください。なければ「次へ」で進めます。",
-        options: ["気分が良い", "イライラ", "気分の落ち込み", "不安感", "涙もろい", "攻撃的になる", "感覚過敏（音・光）", "集中力の低下", "希死念慮"],
-        crisisOption: "希死念慮"
-      },
-      {
-        id: "body", type: "multichoice", label: "今日の体調はどうですか？",
-        sub: "当てはまるものをすべて選んでください。なければ「次へ」で進めます。",
-        options: ["体調が良い", "頭痛", "腹痛・下腹部痛", "腰痛", "胸の張り", "倦怠感", "めまい", "吐き気", "むくみ", "食欲の変化", "不眠・過眠"]
-      },
-      { id: "impact", type: "choice", label: "今日の症状は、生活にどれくらい影響していますか？", options: ["1（ほとんどない）", "2", "3", "4", "5（とても辛い）"] },
-      {
-        id: "meds", type: "multichoice", label: "今日使った薬・漢方・サプリはありますか？",
-        sub: "当てはまるものをすべて選んでください。なければ「次へ」で進めます。",
-        options: ["ヤーズフレックス", "ジエノゲスト", "ミニピル", "ジェミーナ", "ドロエチ／アスカ", "アリッサ", "SSRI/SNRI", "気分安定薬", "漢方", "抗不安薬・頓服", "サプリ"]
-      },
-      { id: "memo", type: "text", label: "その他、メモしておきたいことがあれば", sub: "薬の効果や副作用など、自由に。任意項目です。" }
-    );
-    return qs;
+  function updateJPeriodVisibility() {
+    var show = (state.profile || {}).pillHistory !== "現在服用中";
+    document.getElementById("j-period-field").style.display = show ? "" : "none";
   }
+  updateJPeriodVisibility();
 
-  function onCheckinComplete(answers) {
-    var date = answers.date || new Date().toISOString().slice(0, 10);
-    var periodStart = answers.period === 0;
+  document.getElementById("j-date").valueAsDate = new Date();
+
+  // アプリを開いたまま（またはホーム画面から復帰して）日付が変わった場合、日付欄を自動で当日に更新する
+  var lastKnownJDate = new Date().toDateString();
+  function refreshJDateIfStale() {
+    var todayStr = new Date().toDateString();
+    if (todayStr !== lastKnownJDate) {
+      var dEl = document.getElementById("j-date");
+      if (dEl.valueAsDate && dEl.valueAsDate.toDateString() === lastKnownJDate) {
+        dEl.valueAsDate = new Date();
+      }
+      lastKnownJDate = todayStr;
+    }
+  }
+  setInterval(refreshJDateIfStale, 60000);
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "visible") refreshJDateIfStale();
+  });
+  window.addEventListener("pageshow", refreshJDateIfStale);
+  window.addEventListener("focus", refreshJDateIfStale);
+
+  var jToggle = document.getElementById("j-toggle");
+  var jDetail = document.getElementById("j-detail");
+  jToggle.addEventListener("click", function () {
+    var willShow = jDetail.hidden;
+    jDetail.hidden = !willShow;
+    jToggle.setAttribute("aria-expanded", String(willShow));
+    jToggle.textContent = willShow ? "症状を選ぶのをやめる" : "症状を選んで記録する（任意）";
+    if (willShow) updateJPeriodVisibility();
+  });
+
+  var jImpactInput = document.getElementById("j-impact");
+  var jImpactVal = document.getElementById("j-impact-val");
+  jImpactInput.addEventListener("input", function () { jImpactVal.textContent = jImpactInput.value; });
+
+  var jSuiCheck = document.getElementById("j-sui-check");
+  var jCrisisNote = document.getElementById("j-crisis-note");
+  jSuiCheck.addEventListener("change", function () { jCrisisNote.hidden = !jSuiCheck.checked; });
+
+  document.getElementById("j-save").addEventListener("click", function () {
+    var date = document.getElementById("j-date").value || new Date().toISOString().slice(0, 10);
+    var journal = document.getElementById("j-text").value.trim();
+    var mood = [], body = [];
+    document.querySelectorAll("#j-mood input:checked").forEach(function (cb) { mood.push(cb.value); });
+    document.querySelectorAll("#j-body input:checked").forEach(function (cb) { body.push(cb.value); });
+    var periodStart = document.getElementById("j-period").checked;
+
+    if (!journal && !mood.length && !body.length && !periodStart) {
+      toast("記録する内容を入力するか、症状を選んでください");
+      return;
+    }
+
     var entry = {
       date: date,
+      journal: journal,
       periodStart: periodStart,
-      mood: answers.mood || [],
-      body: answers.body || [],
-      impact: (answers.impact != null ? answers.impact : 2) + 1,
-      meds: answers.meds || [],
-      medMemo: answers.memo || ""
+      mood: mood,
+      body: body,
+      impact: parseInt(jImpactInput.value, 10) || 3,
+      meds: [],
+      medMemo: ""
     };
 
     state.entries = state.entries.filter(function (e) { return e.date !== date; });
@@ -1339,13 +1466,20 @@
     }
 
     saveState();
-    flowClose();
-    activateTab("history");
     toast("記録を保存しました");
-  }
 
-  document.getElementById("checkin-start").addEventListener("click", function () {
-    flowStart(buildCheckinQuestions(), onCheckinComplete);
+    document.getElementById("j-text").value = "";
+    document.querySelectorAll("#j-mood input, #j-body input").forEach(function (cb) { cb.checked = false; });
+    document.getElementById("j-period").checked = false;
+    jImpactInput.value = 3;
+    jImpactVal.textContent = "3";
+    jCrisisNote.hidden = true;
+    document.getElementById("j-date").valueAsDate = new Date();
+    jDetail.hidden = true;
+    jToggle.textContent = "症状を選んで記録する（任意）";
+    jToggle.setAttribute("aria-expanded", "false");
+
+    activateTab("history");
   });
 
   // ---------- Entry list ----------
@@ -1366,6 +1500,7 @@
       if (ph) badges.push('<span class="badge phase-' + ph.cls + '">周期' + ph.dayInCycle + '日目・' + escapeHtml(ph.label) + '</span>');
       var badge = badges.join("");
       var tags = e.mood.concat(e.body).map(function (t) { return '<span class="tag">' + escapeHtml(t) + '</span>'; }).join("");
+      var journalLine = e.journal ? '<div class="memo">' + escapeHtml(e.journal) + "</div>" : "";
       var medLine = "";
       if (e.meds.length || e.medMemo) {
         medLine = '<div class="memo">服薬: ' + escapeHtml(e.meds.join("、") || "—") + (e.medMemo ? " ／ " + escapeHtml(e.medMemo) : "") + "</div>";
@@ -1373,6 +1508,7 @@
       div.innerHTML =
         '<div class="top-row"><div class="left"><span class="date">' + formatDateJp(e.date) + '</span>' + badge + '</div>' +
         '<button class="del" type="button" data-date="' + escapeHtml(e.date) + '" aria-label="この記録を削除">✕</button></div>' +
+        journalLine +
         (tags ? '<div class="tags">' + tags + '</div>' : "") +
         medLine +
         '<div class="memo">生活への影響度: ' + e.impact + ' / 5</div>';
@@ -1558,6 +1694,7 @@
     if (p.flow) lines.push("月経量の目安：" + p.flow);
     if (p.pain) lines.push("月経痛の程度：" + p.pain);
     if (p.pillHistory) lines.push("ピルの服用歴：" + p.pillHistory);
+    if (p.currentMeds && p.currentMeds.length) lines.push("現在服用中の薬・漢方・サプリ：" + p.currentMeds.join("、"));
     if (p.pregnancy && p.pregnancy.length) lines.push("妊娠・出産歴：" + p.pregnancy.join("、"));
     if (p.concerns && p.concerns.length) lines.push("今の悩み：" + p.concerns.join("、"));
     if (p.history) lines.push("既往歴・その他：" + p.history);
@@ -1588,10 +1725,20 @@
     lines.push("【よく出ている身体の症状】");
     lines.push(bodyList.length ? bodyList.map(function (m) { return m.name + "（" + m.count + "日）"; }).join("、") : "記録なし");
     lines.push("");
-    lines.push("【試した薬・漢方・サプリの記録】");
-    if (meds.length) meds.forEach(function (l) { lines.push(l); });
+    lines.push("【服用中の薬・漢方・サプリ】");
+    if (p.currentMeds && p.currentMeds.length) lines.push(p.currentMeds.join("、"));
     else lines.push("記録なし");
+    if (meds.length) {
+      lines.push("（記録中に使用が記載された薬）");
+      meds.forEach(function (l) { lines.push(l); });
+    }
     lines.push("");
+    var journalEntries = entries.filter(function (e) { return e.journal; }).slice(-5).reverse();
+    if (journalEntries.length) {
+      lines.push("【本人の言葉での記録（直近抜粋）】");
+      journalEntries.forEach(function (e) { lines.push("・" + formatDateJp(e.date) + "：" + e.journal); });
+      lines.push("");
+    }
     lines.push("【聞きたいこと（テンプレート）】");
     lines.push("・この記録のパターンから、PMS/PMDDの可能性はありますか？");
     lines.push("・現在の症状に対して、他にどんな治療の選択肢がありますか？");
@@ -1617,9 +1764,10 @@
       var ph = cyclePhase(worst.date);
       if (ph) worstPhaseLabel = ph.label;
     }
-    var meds = [];
+    var currentMeds = p.currentMeds || [];
+    var pastMeds = [];
     entries.forEach(function (e) {
-      e.meds.forEach(function (m) { if (meds.indexOf(m) === -1) meds.push(m); });
+      e.meds.forEach(function (m) { if (currentMeds.indexOf(m) === -1 && pastMeds.indexOf(m) === -1) pastMeds.push(m); });
     });
 
     var script = [];
@@ -1633,8 +1781,11 @@
     } else if (moodTop.length) {
       script.push("特に「" + moodTop.join("・") + "」が繰り返し出ています。");
     }
-    if (meds.length) {
-      script.push("これまでに" + meds.join("・") + "を試したことがあります。合う合わないの実感も含めて、持ってきた記録を見ながらお話しできればと思います。");
+    if (currentMeds.length) {
+      script.push("現在は" + currentMeds.join("・") + "を使っています。合う合わないの実感も含めて、持ってきた記録を見ながらお話しできればと思います。");
+    }
+    if (pastMeds.length) {
+      script.push("これまでに" + pastMeds.join("・") + "も試したことがあります。");
     }
     script.push("今日は、こういった症状に対して他にどんな治療の選択肢があるのか、詳しく伺いたいです。");
     script.push("（自分へのメモ：言い出しにくいこと——気分の落ち込みや性欲の変化なども、治療選びに関わる大事な情報。遠慮せず伝えて大丈夫）");
