@@ -1159,18 +1159,31 @@
     flowRender();
   }
   function flowClose() {
-    document.getElementById("flow-overlay").hidden = true;
+    var overlay = document.getElementById("flow-overlay");
+    overlay.hidden = true;
+    overlay.style.height = "";
+    overlay.style.transform = "";
     document.body.style.overflow = "";
   }
-  // iOS はキーボード表示時に入力欄を見せようとして画面を勝手にスクロールすることがあるため、
-  // フォーカスのたびに元の位置（先頭）に戻す
-  document.getElementById("flow-overlay").addEventListener("focusin", function () {
-    setTimeout(function () {
-      var overlay = document.getElementById("flow-overlay");
-      overlay.scrollTop = 0;
-      window.scrollTo(0, 0);
-    }, 60);
-  });
+  // iOS はキーボード表示時にページ全体をパン（スクロール）して入力欄を見せようとする。
+  // visualViewport に合わせてオーバーレイの高さと位置を毎回合わせることで、
+  // キーボードが開いても画面が動いて見えないようにする。
+  (function () {
+    var vv = window.visualViewport;
+    if (!vv) return;
+    var overlay = document.getElementById("flow-overlay");
+    function syncViewport() {
+      if (overlay.hidden) {
+        overlay.style.height = "";
+        overlay.style.transform = "";
+        return;
+      }
+      overlay.style.height = vv.height + "px";
+      overlay.style.transform = "translateY(" + vv.offsetTop + "px)";
+    }
+    vv.addEventListener("resize", syncViewport);
+    vv.addEventListener("scroll", syncViewport);
+  })();
   function flowNext() {
     if (flowIndex < flowQuestions.length - 1) {
       flowIndex++;
