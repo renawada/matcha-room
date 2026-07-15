@@ -566,15 +566,15 @@
   </header>
 
   <nav class="tabs">
-    <button class="tab-btn active" data-tab="profile" type="button">基本情報</button>
-    <button class="tab-btn" data-tab="log" type="button">今日の記録</button>
+    <button class="tab-btn active" data-tab="log" type="button">今日の記録</button>
+    <button class="tab-btn" data-tab="profile" type="button">基本情報</button>
     <button class="tab-btn" data-tab="history" type="button">記録一覧</button>
     <button class="tab-btn" data-tab="guide" type="button">ガイド</button>
     <button class="tab-btn" data-tab="summary" type="button">サマリー</button>
   </nav>
 
   <!-- PROFILE -->
-  <section class="panel active" id="panel-profile">
+  <section class="panel" id="panel-profile">
     <div class="card">
       <h2>基本情報</h2>
       <p class="sub">最初に一度だけ入力すればOK。このタブからいつでも編集できます。<br>周期に関する項目は任意です。ピルなどで生理を止めている方・不定期な方は空欄のままで大丈夫です。</p>
@@ -663,10 +663,17 @@
     </div>
 
     <button class="primary" id="save-profile" type="button">基本情報を保存</button>
+
+    <div class="card">
+      <h2>症状セルフチェック</h2>
+      <p class="sub">診断ではなく、婦人科への相談を検討する目安としてのスクリーニングです。</p>
+      <p class="disclaimer sc-last" id="selfcheck-last" style="display:none"></p>
+      <button class="ghost" id="selfcheck-retake" type="button">セルフチェックをやり直す</button>
+    </div>
   </section>
 
   <!-- LOG -->
-  <section class="panel" id="panel-log">
+  <section class="panel active" id="panel-log">
     <div class="card">
       <h2>今日の記録</h2>
       <p class="sub">当てはまる症状をタップするだけでOKです。</p>
@@ -770,13 +777,6 @@
 
   <!-- GUIDE -->
   <section class="panel" id="panel-guide">
-    <div class="card" id="selfcheck-card">
-      <h2>症状セルフチェック（スクリーニング）</h2>
-      <p class="sub">記録がまだ少ない方向けの簡易チェックです。これは診断ではなく、婦人科への相談を検討する目安として使ってください。正式な診断には、医師の問診に加えて数周期にわたる症状記録が必要とされています。15問ほど、1問ずつ答えていきます（1〜2分程度）。</p>
-      <p class="disclaimer sc-last" id="selfcheck-last" style="display:none"></p>
-      <button class="primary" id="selfcheck-start" type="button">セルフチェックをはじめる</button>
-    </div>
-
     <div class="card">
       <h2>PMS・PMDDの、一般的な治療選択肢</h2>
       <p class="sub">特定の状態への当てはまりを判断するものではなく、一般的な情報です。実際に何が合うかは医師にご相談ください。</p>
@@ -839,13 +839,13 @@
   </section>
 </div>
 
-<div class="sc-overlay" id="selfcheck-overlay" hidden>
+<div class="sc-overlay" id="flow-overlay" hidden>
   <div class="sc-overlay-inner">
-    <button class="sc-close" id="sc-close" type="button" aria-label="閉じる">×</button>
-    <div class="sc-progress-track"><div class="sc-progress-fill" id="sc-progress-fill"></div></div>
-    <div id="sc-progress-label" class="sc-progress-label"></div>
-    <div id="sc-question-area"></div>
-    <button class="ghost" id="sc-prev" type="button" style="margin-top:18px">戻る</button>
+    <button class="sc-close" id="flow-close" type="button" aria-label="閉じる">×</button>
+    <div class="sc-progress-track"><div class="sc-progress-fill" id="flow-progress-fill"></div></div>
+    <div id="flow-progress-label" class="sc-progress-label"></div>
+    <div id="flow-question-area"></div>
+    <button class="ghost" id="flow-prev" type="button" style="margin-top:18px">戻る</button>
   </div>
 </div>
 
@@ -871,11 +871,16 @@
       if (raw) {
         var parsed = JSON.parse(raw);
         if (parsed && typeof parsed === "object") {
-          return { profile: parsed.profile || {}, entries: Array.isArray(parsed.entries) ? parsed.entries : [] };
+          return {
+            profile: parsed.profile || {},
+            entries: Array.isArray(parsed.entries) ? parsed.entries : [],
+            selfCheck: parsed.selfCheck || null,
+            onboarded: !!parsed.onboarded
+          };
         }
       }
     } catch (e) {}
-    return { profile: {}, entries: [] };
+    return { profile: {}, entries: [], selfCheck: null, onboarded: false };
   }
   function saveState() {
     try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
@@ -910,8 +915,9 @@
     tabBtns.forEach(function (b) { b.classList.toggle("active", b.dataset.tab === name); });
     panels.forEach(function (p) { p.classList.toggle("active", p.id === "panel-" + name); });
     if (name === "log") document.getElementById("l-date").valueAsDate = new Date();
+    if (name === "profile") renderSelfCheckLast();
     if (name === "history") { renderEntries(); renderStageDisplay(); }
-    if (name === "guide") { renderStagePicker(); renderSelfCheckLast(); }
+    if (name === "guide") renderStagePicker();
     if (name === "summary") { renderPhaseChart(); renderMonthly(); }
   }
   tabBtns.forEach(function (btn) {
@@ -971,8 +977,7 @@
       saved: true
     };
     saveState();
-    toast("基本情報を保存しました");
-    activateTab("log");
+    toast("基本情報を更新しました");
   });
 
   // ---------- Stage picker (self-reported, not app-judged) ----------
@@ -1001,7 +1006,7 @@
     });
   });
 
-  // ---------- Self-check (screening, not diagnosis) ----------
+  // ---------- Self-check questions (screening, not diagnosis) ----------
   var SELFCHECK_SYMPTOMS = [
     { id: "irritable", label: "イライラ", core: true },
     { id: "depressed", label: "気分の落ち込み", core: true },
@@ -1023,13 +1028,42 @@
   ];
   var SEVERITY_LEVELS = ["なし", "軽い", "中等度", "重い"];
   var SC_QUESTIONS = SELFCHECK_SYMPTOMS.map(function (item) {
-    return { id: item.id, core: item.core, label: item.label, sub: "直近の月経前（3〜10日前くらい）に、ありましたか？" };
+    return { id: item.id, core: item.core, type: "choice", options: SEVERITY_LEVELS, label: item.label, sub: "直近の月経前（3〜10日前くらい）に、ありましたか？" };
   }).concat(SELFCHECK_IMPACT.map(function (item) {
-    return { id: item.id, label: item.label, sub: "その症状によって、支障が出ていますか？" };
+    return { id: item.id, type: "choice", options: SEVERITY_LEVELS, label: item.label, sub: "その症状によって、支障が出ていますか？" };
   }));
 
-  var scIndex = 0;
-  var scAnswers = {};
+  function computeSelfCheckResult(answers) {
+    var moderateOrSevereCount = 0;
+    var coreHit = false;
+    SELFCHECK_SYMPTOMS.forEach(function (item) {
+      if (answers[item.id] >= 2) {
+        moderateOrSevereCount++;
+        if (item.core) coreHit = true;
+      }
+    });
+    var functionalHit = SELFCHECK_IMPACT.some(function (item) { return answers[item.id] >= 2; });
+
+    if (moderateOrSevereCount >= 5 && coreHit && functionalHit) {
+      return {
+        level: "pmdd",
+        label: "PMDDの特徴に近いパターン",
+        message: "今回の回答は、PMDD（月経前不快気分障害）でよくみられる症状のパターンに近い結果でした。気分の症状が中心で、日常生活にも影響が出ている場合は、婦人科（または心療内科との連携）に相談することを検討してみてください。"
+      };
+    }
+    if (moderateOrSevereCount >= 1) {
+      return {
+        level: "pms",
+        label: "PMSの特徴に近いパターン",
+        message: "今回の回答は、PMS（月経前症候群）でよくみられる、軽度〜中等度の症状パターンに近い結果でした。気になる症状があれば、婦人科に相談してみるのも一つの方法です。"
+      };
+    }
+    return {
+      level: "none",
+      label: "強い症状パターンは見られませんでした",
+      message: "今回の回答では、月経前に特有の強い症状パターンは見られませんでした。症状は月によって変わることもあるので、気になるときはまた試してみてください。"
+    };
+  }
 
   function renderSelfCheckLast() {
     var el = document.getElementById("selfcheck-last");
@@ -1042,94 +1076,190 @@
     }
   }
 
-  function scOpen() {
-    scIndex = 0;
-    scAnswers = {};
-    document.getElementById("selfcheck-overlay").hidden = false;
+  // ---------- Onboarding questions (basic info) ----------
+  var ONBOARD_QUESTIONS = [
+    { id: "age", type: "number", label: "年齢を教えてください", sub: "半角数字で入力してください。", placeholder: "例: 28", required: true },
+    { id: "menarche", type: "number", label: "初経の年齢を教えてください", sub: "覚えている範囲で大丈夫です。", placeholder: "例: 12", required: true },
+    { id: "cycleLen", type: "number", label: "月経周期は何日くらいですか？", sub: "任意項目です。わからなければスキップしてください。", placeholder: "例: 28", required: false },
+    { id: "lastPeriod", type: "date", label: "直近の月経開始日はいつですか？", sub: "任意項目です。ピルなどで生理を止めている方はスキップしてください。", required: false },
+    { id: "flow", type: "choice", label: "月経量の目安を教えてください", options: ["少なめ", "普通", "多め"] },
+    { id: "pain", type: "choice", label: "月経痛の程度を教えてください", options: ["ほとんどない", "軽い", "鎮痛剤が必要", "日常生活に支障が出るほど重い"] },
+    { id: "pillHistory", type: "choice", label: "ピルの服用歴を教えてください", options: ["服用したことがない", "現在服用中", "過去に服用し、中止した", "服用を検討中"] },
+    { id: "pregnancy", type: "multichoice", label: "妊娠・出産・流産の経験について、当てはまるものを選んでください", sub: "複数選択できます。当てはまらなければ「次へ」でスキップできます。", options: ["出産あり", "流産あり", "妊娠経験なし", "現在妊娠希望"] },
+    { id: "concerns", type: "multichoice", label: "今、一番の悩みは何ですか？", sub: "複数選択できます。", options: ["気分の落ち込み・イライラが辛い", "生理痛がひどい", "経血量が多い・長引く", "仕事や日常生活に支障が出ている", "どの科に行けばいいか分からない", "治療の選択肢を知りたい"] },
+    { id: "history", type: "text", label: "これまでの受診歴や、伝えておきたいことがあれば教えてください", sub: "任意項目です。あとから編集もできます。" }
+  ];
+
+  // ---------- Generic one-question-at-a-time flow engine ----------
+  var flowQuestions = [];
+  var flowAnswers = {};
+  var flowIndex = 0;
+  var flowOnComplete = null;
+
+  function flowStart(questions, onComplete) {
+    flowQuestions = questions;
+    flowAnswers = {};
+    flowIndex = 0;
+    flowOnComplete = onComplete;
+    document.getElementById("flow-overlay").hidden = false;
     document.body.style.overflow = "hidden";
-    scRenderQuestion();
+    flowRender();
   }
-  function scClose() {
-    document.getElementById("selfcheck-overlay").hidden = true;
+  function flowClose() {
+    document.getElementById("flow-overlay").hidden = true;
     document.body.style.overflow = "";
   }
-  document.getElementById("selfcheck-start").addEventListener("click", scOpen);
-  document.getElementById("sc-close").addEventListener("click", scClose);
-  document.getElementById("sc-prev").addEventListener("click", function () {
-    if (scIndex > 0) { scIndex--; scRenderQuestion(); }
+  function flowNext() {
+    if (flowIndex < flowQuestions.length - 1) {
+      flowIndex++;
+      flowRender();
+    } else {
+      flowOnComplete(flowAnswers);
+    }
+  }
+  document.getElementById("flow-close").addEventListener("click", flowClose);
+  document.getElementById("flow-prev").addEventListener("click", function () {
+    if (flowIndex > 0) { flowIndex--; flowRender(); }
   });
 
-  function scRenderQuestion() {
-    var total = SC_QUESTIONS.length;
-    var q = SC_QUESTIONS[scIndex];
-    document.getElementById("sc-progress-fill").style.width = Math.round((scIndex / total) * 100) + "%";
-    document.getElementById("sc-progress-label").textContent = (scIndex + 1) + " / " + total;
-    document.getElementById("sc-prev").style.visibility = scIndex === 0 ? "hidden" : "visible";
-
-    var current = scAnswers[q.id];
-    var optionsHtml = SEVERITY_LEVELS.map(function (level, i) {
-      var sel = current === i ? " selected" : "";
-      return '<button type="button" class="sc-option' + sel + '" data-value="' + i + '">' + level + "</button>";
-    }).join("");
-
-    document.getElementById("sc-question-area").innerHTML =
-      '<div class="sc-q-label">' + escapeHtml(q.label) + "</div>" +
-      '<div class="sc-q-sub">' + escapeHtml(q.sub) + "</div>" +
-      '<div class="sc-options">' + optionsHtml + "</div>";
-
-    document.querySelectorAll(".sc-option").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        scAnswers[q.id] = Number(btn.dataset.value);
-        if (scIndex < total - 1) {
-          scIndex++;
-          scRenderQuestion();
-        } else {
-          scShowResult();
-        }
-      });
-    });
+  function flowRenderResult(label, message, doneLabel, onDone) {
+    document.getElementById("flow-progress-fill").style.width = "100%";
+    document.getElementById("flow-progress-label").textContent = "完了";
+    document.getElementById("flow-prev").style.visibility = "hidden";
+    document.getElementById("flow-question-area").innerHTML =
+      '<div class="sc-result"><strong>' + escapeHtml(label) + "</strong>" + escapeHtml(message) +
+      '<br><br>これはあくまでセルフチェック（スクリーニング）であり、医学的な診断ではありません。正式な診断には、医師による問診に加え、数周期にわたる症状記録が国際的な診断基準としても必要とされています。</div>' +
+      '<button class="primary" id="flow-done-btn" type="button" style="margin-top:18px; width:100%">' + escapeHtml(doneLabel) + "</button>";
+    document.getElementById("flow-done-btn").addEventListener("click", onDone);
   }
 
-  function scShowResult() {
-    var moderateOrSevereCount = 0;
-    var coreHit = false;
-    SELFCHECK_SYMPTOMS.forEach(function (item) {
-      if (scAnswers[item.id] >= 2) {
-        moderateOrSevereCount++;
-        if (item.core) coreHit = true;
-      }
-    });
-    var functionalHit = SELFCHECK_IMPACT.some(function (item) { return scAnswers[item.id] >= 2; });
+  function flowRender() {
+    var total = flowQuestions.length;
+    var q = flowQuestions[flowIndex];
+    document.getElementById("flow-progress-fill").style.width = Math.round((flowIndex / total) * 100) + "%";
+    document.getElementById("flow-progress-label").textContent = (flowIndex + 1) + " / " + total;
+    document.getElementById("flow-prev").style.visibility = flowIndex === 0 ? "hidden" : "visible";
 
-    var level, label, message;
-    if (moderateOrSevereCount >= 5 && coreHit && functionalHit) {
-      level = "pmdd";
-      label = "PMDDの特徴に近いパターン";
-      message = "今回の回答は、PMDD（月経前不快気分障害）でよくみられる症状のパターンに近い結果でした。気分の症状が中心で、日常生活にも影響が出ている場合は、婦人科（または心療内科との連携）に相談することを検討してみてください。";
-    } else if (moderateOrSevereCount >= 1) {
-      level = "pms";
-      label = "PMSの特徴に近いパターン";
-      message = "今回の回答は、PMS（月経前症候群）でよくみられる、軽度〜中等度の症状パターンに近い結果でした。気になる症状があれば、婦人科に相談してみるのも一つの方法です。";
-    } else {
-      level = "none";
-      label = "強い症状パターンは見られませんでした";
-      message = "今回の回答では、月経前に特有の強い症状パターンは見られませんでした。症状は月によって変わることもあるので、気になるときはまた試してみてください。";
+    var area = document.getElementById("flow-question-area");
+    var html = '<div class="sc-q-label">' + escapeHtml(q.label) + "</div>";
+    html += '<div class="sc-q-sub">' + (q.sub ? escapeHtml(q.sub) : "") + "</div>";
+
+    if (q.type === "choice") {
+      var current = flowAnswers[q.id];
+      html += '<div class="sc-options">' + q.options.map(function (opt, i) {
+        var sel = current === i ? " selected" : "";
+        return '<button type="button" class="sc-option' + sel + '" data-value="' + i + '">' + escapeHtml(opt) + "</button>";
+      }).join("") + "</div>";
+    } else if (q.type === "multichoice") {
+      var currentArr = flowAnswers[q.id] || [];
+      html += '<div class="sc-options">' + q.options.map(function (opt) {
+        var sel = currentArr.indexOf(opt) !== -1 ? " selected" : "";
+        return '<button type="button" class="sc-option' + sel + '" data-value="' + escapeHtml(opt) + '">' + escapeHtml(opt) + "</button>";
+      }).join("") + "</div>";
+      html += '<button class="primary" id="flow-next-btn" type="button" style="margin-top:16px; width:100%">次へ</button>';
+    } else if (q.type === "number") {
+      var numVal = flowAnswers[q.id] != null ? flowAnswers[q.id] : "";
+      html += '<input type="number" id="flow-input" inputmode="numeric" placeholder="' + escapeHtml(q.placeholder || "") + '" value="' + escapeHtml(String(numVal)) + '">';
+      html += '<div style="display:flex; gap:10px; margin-top:16px">' +
+        (q.required ? "" : '<button class="ghost" id="flow-skip-btn" type="button" style="flex:1">スキップ</button>') +
+        '<button class="primary" id="flow-next-btn" type="button" style="flex:1">次へ</button></div>';
+    } else if (q.type === "date") {
+      var dateVal = flowAnswers[q.id] || "";
+      html += '<input type="date" id="flow-input" value="' + escapeHtml(dateVal) + '">';
+      html += '<div style="display:flex; gap:10px; margin-top:16px">' +
+        (q.required ? "" : '<button class="ghost" id="flow-skip-btn" type="button" style="flex:1">スキップ</button>') +
+        '<button class="primary" id="flow-next-btn" type="button" style="flex:1">次へ</button></div>';
+    } else if (q.type === "text") {
+      var textVal = flowAnswers[q.id] || "";
+      html += '<textarea id="flow-input" rows="4">' + escapeHtml(textVal) + "</textarea>";
+      html += '<div style="display:flex; gap:10px; margin-top:16px">' +
+        '<button class="ghost" id="flow-skip-btn" type="button" style="flex:1">スキップ</button>' +
+        '<button class="primary" id="flow-next-btn" type="button" style="flex:1">次へ</button></div>';
     }
 
-    document.getElementById("sc-progress-fill").style.width = "100%";
-    document.getElementById("sc-progress-label").textContent = "完了";
-    document.getElementById("sc-prev").style.visibility = "hidden";
-    document.getElementById("sc-question-area").innerHTML =
-      '<div class="sc-result"><strong>' + label + "</strong>" + escapeHtml(message) +
-      '<br><br>これはあくまでセルフチェック（スクリーニング）であり、医学的な診断ではありません。正式な診断には、医師による問診に加え、数周期にわたる症状記録が国際的な診断基準としても必要とされています。「今日の記録」タブでの継続的な記録も、あわせて活用してください。</div>' +
-      '<button class="primary" id="sc-done" type="button" style="margin-top:18px; width:100%">閉じる</button>';
+    area.innerHTML = html;
 
-    state.selfCheck = { date: new Date().toISOString().slice(0, 10), level: level, label: label };
-    saveState();
-    renderSelfCheckLast();
-
-    document.getElementById("sc-done").addEventListener("click", scClose);
+    if (q.type === "choice") {
+      area.querySelectorAll(".sc-option").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          flowAnswers[q.id] = Number(btn.dataset.value);
+          flowNext();
+        });
+      });
+    } else if (q.type === "multichoice") {
+      area.querySelectorAll(".sc-option").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var arr = flowAnswers[q.id] || [];
+          var v = btn.dataset.value;
+          var idx = arr.indexOf(v);
+          if (idx === -1) arr.push(v); else arr.splice(idx, 1);
+          flowAnswers[q.id] = arr;
+          btn.classList.toggle("selected");
+        });
+      });
+      document.getElementById("flow-next-btn").addEventListener("click", flowNext);
+    } else {
+      var inputEl = document.getElementById("flow-input");
+      inputEl.focus();
+      document.getElementById("flow-next-btn").addEventListener("click", function () {
+        var v = inputEl.value;
+        if (q.required && !v) { toast("入力してください"); return; }
+        flowAnswers[q.id] = q.type === "number" ? (v === "" ? null : Number(v)) : v;
+        flowNext();
+      });
+      var skipBtn = document.getElementById("flow-skip-btn");
+      if (skipBtn) {
+        skipBtn.addEventListener("click", function () {
+          flowAnswers[q.id] = q.type === "number" ? null : "";
+          flowNext();
+        });
+      }
+    }
   }
+
+  // ---------- Onboarding completion ----------
+  function onOnboardComplete(answers) {
+    function choiceLabel(id) {
+      var q = ONBOARD_QUESTIONS.find(function (x) { return x.id === id; });
+      var idx = answers[id];
+      return q && idx != null ? q.options[idx] : "";
+    }
+    state.profile = {
+      age: answers.age || "",
+      menarche: answers.menarche || "",
+      cycleLen: answers.cycleLen || 28,
+      lastPeriod: answers.lastPeriod || "",
+      flow: choiceLabel("flow"),
+      pain: choiceLabel("pain"),
+      pillHistory: choiceLabel("pillHistory"),
+      pregnancy: answers.pregnancy || [],
+      concerns: answers.concerns || [],
+      history: answers.history || "",
+      stage: "",
+      saved: true
+    };
+    var result = computeSelfCheckResult(answers);
+    state.selfCheck = { date: new Date().toISOString().slice(0, 10), level: result.level, label: result.label };
+    state.onboarded = true;
+    saveState();
+    fillProfileForm();
+    renderSelfCheckLast();
+    flowRenderResult(result.label, result.message, "記録をはじめる", function () {
+      flowClose();
+      activateTab("log");
+    });
+  }
+
+  // ---------- Self-check retake (from 基本情報タブ) ----------
+  document.getElementById("selfcheck-retake").addEventListener("click", function () {
+    flowStart(SC_QUESTIONS, function (answers) {
+      var result = computeSelfCheckResult(answers);
+      state.selfCheck = { date: new Date().toISOString().slice(0, 10), level: result.level, label: result.label };
+      saveState();
+      renderSelfCheckLast();
+      flowRenderResult(result.label, result.message, "閉じる", function () { flowClose(); });
+    });
+  });
 
   // ---------- Cycle phase calc ----------
   function cyclePhase(dateStr) {
@@ -1536,10 +1666,16 @@
   renderStageDisplay();
   renderSelfCheckLast();
 
-  // 登録済みなら「今日の記録」を最初に表示（基本情報はタブからいつでも編集可能）
+  // 既存ユーザー（旧バージョンで基本情報を保存済み）はオンボーディング済み扱いにする
   var p0 = state.profile || {};
-  if (p0.saved || p0.lastPeriod || p0.menarche || p0.cycleLen) {
-    activateTab("log");
+  if (!state.onboarded && (p0.saved || p0.lastPeriod || p0.menarche || p0.cycleLen)) {
+    state.onboarded = true;
+    saveState();
+  }
+
+  // 初回はオンボーディング（基本情報＋セルフチェックを一問ずつ）を表示
+  if (!state.onboarded) {
+    flowStart(ONBOARD_QUESTIONS.concat(SC_QUESTIONS), onOnboardComplete);
   }
 })();
 </script>
