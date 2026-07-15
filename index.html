@@ -781,8 +781,7 @@
   <section class="panel active" id="panel-log">
     <div class="card">
       <h2>今日の記録</h2>
-      <p class="sub">1問ずつ、タップするだけで記録できます（1分程度）。</p>
-      <button class="primary" id="checkin-start" type="button">クイックチェックイン</button>
+      <p class="sub">このタブを開くと記録が始まります。</p>
     </div>
   </section>
 
@@ -940,6 +939,7 @@
   function activateTab(name) {
     tabBtns.forEach(function (b) { b.classList.toggle("active", b.dataset.tab === name); });
     panels.forEach(function (p) { p.classList.toggle("active", p.id === "panel-" + name); });
+    if (name === "log") flowStart(buildCheckinQuestions(), onCheckinComplete);
     if (name === "profile") renderSelfCheckLast();
     if (name === "history") { renderEntries(); renderStageDisplay(); }
     if (name === "guide") renderStagePicker();
@@ -1444,10 +1444,6 @@
     toast("記録を保存しました");
   }
 
-  document.getElementById("checkin-start").addEventListener("click", function () {
-    flowStart(buildCheckinQuestions(), onCheckinComplete);
-  });
-
   // ---------- Entry list ----------
   function renderEntries() {
     var list = document.getElementById("entry-list");
@@ -1797,9 +1793,11 @@
     saveState();
   }
 
-  // 初回はオンボーディング（基本情報＋セルフチェックを一問ずつ）を表示
+  // 初回はオンボーディング（基本情報＋セルフチェックを一問ずつ）を表示、それ以外は今日の記録から開始
   if (!state.onboarded) {
     flowStart(ONBOARD_QUESTIONS.concat(SC_QUESTIONS), onOnboardComplete);
+  } else {
+    activateTab("log");
   }
 })();
 </script>
