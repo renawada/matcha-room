@@ -455,6 +455,21 @@
   .roadmap li strong { font-size: 13.5px; }
   .rm-desc { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
 
+  .sc-item { margin-bottom: 13px; }
+  .sc-item:last-child { margin-bottom: 0; }
+  .sc-item-label { font-size: 13px; margin-bottom: 6px; }
+  .sc-severity .chip span { padding: 6px 10px; font-size: 12px; }
+  .sc-result {
+    margin-top: 14px;
+    padding: 14px;
+    border-radius: 12px;
+    background: var(--surface-2);
+    font-size: 13.5px;
+    line-height: 1.7;
+  }
+  .sc-result strong { display: block; color: var(--accent-strong); margin-bottom: 6px; font-size: 14px; }
+  .sc-last { margin-bottom: 12px; }
+
   .stage-note {
     font-size: 12.5px;
     font-weight: 700;
@@ -716,6 +731,25 @@
 
   <!-- GUIDE -->
   <section class="panel" id="panel-guide">
+    <div class="card" id="selfcheck-card">
+      <h2>症状セルフチェック（スクリーニング）</h2>
+      <p class="sub">記録がまだ少ない方向けの簡易チェックです。これは診断ではなく、婦人科への相談を検討する目安として使ってください。正式な診断には、医師の問診に加えて数周期にわたる症状記録が必要とされています。</p>
+      <p class="disclaimer sc-last" id="selfcheck-last" style="display:none"></p>
+
+      <div class="field">
+        <label class="field-label">直近の月経前（3〜10日前くらい）の症状について、程度を選んでください</label>
+      </div>
+      <div id="selfcheck-symptoms"></div>
+
+      <div class="field" style="margin-top:16px">
+        <label class="field-label">その症状によって、以下にどれくらい支障が出ていますか</label>
+      </div>
+      <div id="selfcheck-impact"></div>
+
+      <button class="primary" id="selfcheck-btn" type="button" style="margin-top:14px">チェックする</button>
+      <div id="selfcheck-result"></div>
+    </div>
+
     <div class="card">
       <h2>PMS・PMDDの、一般的な治療選択肢</h2>
       <p class="sub">特定の状態への当てはまりを判断するものではなく、一般的な情報です。実際に何が合うかは医師にご相談ください。</p>
@@ -840,7 +874,7 @@
     panels.forEach(function (p) { p.classList.toggle("active", p.id === "panel-" + name); });
     if (name === "log") document.getElementById("l-date").valueAsDate = new Date();
     if (name === "history") { renderEntries(); renderStageDisplay(); }
-    if (name === "guide") renderStagePicker();
+    if (name === "guide") { renderStagePicker(); renderSelfCheckLast(); }
     if (name === "summary") { renderPhaseChart(); renderMonthly(); }
   }
   tabBtns.forEach(function (btn) {
@@ -928,6 +962,99 @@
       saveState();
       toast("状況を保存しました");
     });
+  });
+
+  // ---------- Self-check (screening, not diagnosis) ----------
+  var SELFCHECK_SYMPTOMS = [
+    { id: "irritable", label: "イライラ", core: true },
+    { id: "depressed", label: "気分の落ち込み", core: true },
+    { id: "anxious", label: "不安感", core: true },
+    { id: "angry", label: "攻撃的になる", core: true },
+    { id: "tearful", label: "涙もろい" },
+    { id: "sensitive", label: "感覚過敏（音・光など）" },
+    { id: "concentration", label: "集中力の低下" },
+    { id: "appetite", label: "過食・食欲の変化" },
+    { id: "sleep", label: "不眠・過眠" },
+    { id: "fatigue", label: "強い疲労感" },
+    { id: "overwhelmed", label: "何もかも抱えきれない感覚" },
+    { id: "physical", label: "頭痛・腹痛・胸の張りなどの身体症状" }
+  ];
+  var SELFCHECK_IMPACT = [
+    { id: "work", label: "仕事・学業" },
+    { id: "relationships", label: "人間関係" },
+    { id: "home", label: "家事・日常生活" },
+    { id: "wellbeing", label: "心身のつらさ全体" }
+  ];
+  var SEVERITY_LEVELS = ["なし", "軽い", "中等度", "重い"];
+
+  function renderSelfCheckGroup(container, items, namePrefix) {
+    container.innerHTML = items.map(function (item) {
+      var name = namePrefix + "-" + item.id;
+      var chips = SEVERITY_LEVELS.map(function (level, i) {
+        return '<label class="chip"><input type="radio" name="' + name + '" value="' + i + '"><span>' + level + "</span></label>";
+      }).join("");
+      return '<div class="sc-item"><div class="sc-item-label">' + escapeHtml(item.label) + '</div><div class="chipset sc-severity">' + chips + "</div></div>";
+    }).join("");
+  }
+  renderSelfCheckGroup(document.getElementById("selfcheck-symptoms"), SELFCHECK_SYMPTOMS, "sc");
+  renderSelfCheckGroup(document.getElementById("selfcheck-impact"), SELFCHECK_IMPACT, "sc-impact");
+
+  function renderSelfCheckLast() {
+    var el = document.getElementById("selfcheck-last");
+    var sc = state.selfCheck;
+    if (sc && sc.date) {
+      el.style.display = "block";
+      el.textContent = "前回のセルフチェック：" + formatDateJp(sc.date) + "（" + sc.label + "）";
+    } else {
+      el.style.display = "none";
+    }
+  }
+
+  document.getElementById("selfcheck-btn").addEventListener("click", function () {
+    var moderateOrSevereCount = 0;
+    var coreHit = false;
+    var answered = 0;
+    SELFCHECK_SYMPTOMS.forEach(function (item) {
+      var checked = document.querySelector('input[name="sc-' + item.id + '"]:checked');
+      if (!checked) return;
+      answered++;
+      var val = Number(checked.value);
+      if (val >= 2) {
+        moderateOrSevereCount++;
+        if (item.core) coreHit = true;
+      }
+    });
+    if (answered === 0) { toast("症状の程度を選んでください"); return; }
+
+    var functionalHit = false;
+    SELFCHECK_IMPACT.forEach(function (item) {
+      var checked = document.querySelector('input[name="sc-impact-' + item.id + '"]:checked');
+      if (checked && Number(checked.value) >= 2) functionalHit = true;
+    });
+
+    var level, label, message;
+    if (moderateOrSevereCount >= 5 && coreHit && functionalHit) {
+      level = "pmdd";
+      label = "PMDDの特徴に近いパターン";
+      message = "今回の回答は、PMDD（月経前不快気分障害）でよくみられる症状のパターンに近い結果でした。気分の症状が中心で、日常生活にも影響が出ている場合は、婦人科（または心療内科との連携）に相談することを検討してみてください。";
+    } else if (moderateOrSevereCount >= 1) {
+      level = "pms";
+      label = "PMSの特徴に近いパターン";
+      message = "今回の回答は、PMS（月経前症候群）でよくみられる、軽度〜中等度の症状パターンに近い結果でした。気になる症状があれば、婦人科に相談してみるのも一つの方法です。";
+    } else {
+      level = "none";
+      label = "強い症状パターンは見られませんでした";
+      message = "今回の回答では、月経前に特有の強い症状パターンは見られませんでした。症状は月によって変わることもあるので、気になるときはまた試してみてください。";
+    }
+
+    var resultEl = document.getElementById("selfcheck-result");
+    resultEl.innerHTML =
+      '<div class="sc-result"><strong>' + label + "</strong>" + escapeHtml(message) +
+      '<br><br>これはあくまでセルフチェック（スクリーニング）であり、医学的な診断ではありません。正式な診断には、医師による問診に加え、数周期にわたる症状記録が国際的な診断基準としても必要とされています。「今日の記録」タブでの継続的な記録も、あわせて活用してください。</div>';
+
+    state.selfCheck = { date: new Date().toISOString().slice(0, 10), level: level, label: label };
+    saveState();
+    renderSelfCheckLast();
   });
 
   // ---------- Cycle phase calc ----------
@@ -1333,6 +1460,7 @@
   renderMonthly();
   renderStagePicker();
   renderStageDisplay();
+  renderSelfCheckLast();
 
   // 登録済みなら「今日の記録」を最初に表示（基本情報はタブからいつでも編集可能）
   var p0 = state.profile || {};
