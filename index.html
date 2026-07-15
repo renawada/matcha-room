@@ -856,6 +856,13 @@
   "use strict";
 
   var STORE_KEY = "pmdd_tracker_v1";
+
+  // ?reset をURLに付けて開くと、記録をすべて消してオンボーディングからやり直せる（動作確認用）
+  if (/[?&]reset\b/.test(location.search)) {
+    try { localStorage.removeItem(STORE_KEY); } catch (e) {}
+    location.href = location.pathname;
+  }
+
   var PHASE_ORDER = ["月経期", "卵胞期", "排卵期頃", "黄体期", "黄体期後半（生理前）"];
   var PHASE_CLASS = {
     "月経期": "menses",
