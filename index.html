@@ -1126,7 +1126,7 @@
       document.getElementById("flow-next-btn").addEventListener("click", flowNext);
     } else {
       var inputEl = document.getElementById("flow-input");
-      inputEl.focus();
+      if (q.type !== "date") inputEl.focus();
       document.getElementById("flow-next-btn").addEventListener("click", function () {
         var v = inputEl.value;
         if (q.required && !v) { toast("入力してください"); return; }
