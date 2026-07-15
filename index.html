@@ -176,6 +176,7 @@
     cursor: pointer;
   }
   .menu-item:hover, .menu-item:active { background: var(--surface-2); }
+  .menu-version { padding: 4px 12px 6px; font-size: 10.5px; color: var(--text-muted); text-align: right; }
 
   nav.tabs {
     display: flex;
@@ -515,6 +516,7 @@
     background: var(--bg);
     z-index: 50;
     overflow-y: auto;
+    overscroll-behavior: contain;
   }
   .sc-overlay[hidden] { display: none; }
   .sc-overlay-inner { max-width: 480px; margin: 0 auto; padding: 24px 20px 40px; min-height: 100%; }
@@ -567,8 +569,9 @@
   }
   textarea.mt-journal {
     width: 100%;
-    min-height: 28vh;
-    max-height: 40vh;
+    min-height: 110px;
+    max-height: 34vh;
+    overflow-y: auto;
     border: none;
     background: transparent;
     color: var(--text);
@@ -654,6 +657,7 @@
         <div class="menu-dropdown" id="menu-dropdown" hidden>
           <button class="menu-item tab-btn" data-tab="profile" type="button">基本情報</button>
           <button class="menu-item tab-btn" data-tab="guide" type="button">ガイド</button>
+          <div class="menu-version">v0.17</div>
         </div>
       </div>
     </div>
@@ -1276,6 +1280,13 @@
       var journalInput = document.getElementById("flow-input");
       var journalDateInput = document.getElementById("flow-journal-date");
       journalInput.value = flowAnswers[q.id] || "";
+      // 入力に合わせて欄を自動で伸ばす（最初は小さく＝キーボードに隠れない＝iOSが画面を動かさない）
+      function growJournal() {
+        journalInput.style.height = "auto";
+        journalInput.style.height = journalInput.scrollHeight + "px";
+      }
+      journalInput.addEventListener("input", growJournal);
+      if (journalInput.value) growJournal();
       document.getElementById("flow-next-btn").addEventListener("click", function () {
         flowAnswers[q.id] = journalInput.value.trim();
         flowAnswers.journalDate = journalDateInput.value || q.dateDefault;
