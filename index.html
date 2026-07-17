@@ -649,7 +649,7 @@
         <div class="menu-dropdown" id="menu-dropdown" hidden>
           <button class="menu-item tab-btn" data-tab="profile" type="button">基本情報</button>
           <button class="menu-item tab-btn" data-tab="guide" type="button">ガイド</button>
-          <div class="menu-version">v0.18</div>
+          <div class="menu-version">v0.19</div>
         </div>
       </div>
     </div>
@@ -767,27 +767,20 @@
     </div>
 
     <button class="primary" id="save-profile" type="button">基本情報を保存</button>
-
-    <div class="card">
-      <h2>症状セルフチェック</h2>
-      <p class="sub">診断ではなく、婦人科への相談を検討する目安としてのスクリーニングです。</p>
-      <p class="disclaimer sc-last" id="selfcheck-last" style="display:none"></p>
-      <button class="ghost" id="selfcheck-retake" type="button">セルフチェックをやり直す</button>
-    </div>
   </section>
 
-  <!-- HOME (self-check + script) -->
+  <!-- HOME (check + script) -->
   <section class="panel active" id="panel-home">
     <div class="card">
-      <h2>PMS・PMDDセルフチェック</h2>
-      <p class="sub">月経前の症状について15問に答えると、よくあるパターンとの近さがわかります。診断ではなく、婦人科への相談を検討する目安です（1〜2分）。</p>
+      <h2>セルフチェック（受診準備）</h2>
+      <p class="sub">医師が初診で確認する項目に沿って、症状や経過を一問ずつ整理します（2〜3分）。診断を行うものではありません。</p>
       <div id="home-check-result"></div>
       <button class="primary" id="home-check-btn" type="button">セルフチェックをはじめる</button>
     </div>
 
     <div class="card">
       <h2>受診サマリー・トークスクリプトを作る</h2>
-      <p class="sub">チェック結果・基本情報・（あれば）日々の記録から、医師に見せるサマリーと、診察室で話す用の台本を作ります。コピーして印刷やメモアプリに貼り付けられます。</p>
+      <p class="sub">チェックの内容・（あれば）日々の記録から、医師に見せるサマリー・診察室で話す用の台本・聞いておきたいことリストを作ります。コピーして印刷やメモアプリに貼り付けられます。</p>
       <button class="primary" id="gen-btn" type="button">生成する</button>
       <p class="disclaimer">このツールは記録の整理と受診準備の補助であり、診断や治療の推奨ではありません。実際の治療方針は必ず医師にご相談ください。データはこの端末のブラウザ内にのみ保存されます。</p>
     </div>
@@ -904,13 +897,13 @@
           return {
             profile: parsed.profile || {},
             entries: Array.isArray(parsed.entries) ? parsed.entries : [],
-            selfCheck: parsed.selfCheck || null,
+            check: parsed.check || null,
             onboarded: !!parsed.onboarded
           };
         }
       }
     } catch (e) {}
-    return { profile: {}, entries: [], selfCheck: null, onboarded: false };
+    return { profile: {}, entries: [], check: null, onboarded: false };
   }
   function saveState() {
     try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
@@ -945,7 +938,6 @@
     tabBtns.forEach(function (b) { b.classList.toggle("active", b.dataset.tab === name); });
     panels.forEach(function (p) { p.classList.toggle("active", p.id === "panel-" + name); });
     if (name === "home") renderHomeCheck();
-    if (name === "profile") renderSelfCheckLast();
     if (name === "record") { renderEntries(); renderStageDisplay(); renderPhaseChart(); renderMonthly(); }
     if (name === "guide") renderStagePicker();
   }
@@ -1052,84 +1044,100 @@
     });
   });
 
-  // ---------- Self-check questions (screening, not diagnosis) ----------
-  var SELFCHECK_SYMPTOMS = [
-    { id: "irritable", label: "イライラ", core: true },
-    { id: "depressed", label: "気分の落ち込み", core: true },
-    { id: "anxious", label: "不安感", core: true },
-    { id: "angry", label: "攻撃的になる", core: true },
-    { id: "tearful", label: "涙もろい" },
-    { id: "sensitive", label: "感覚過敏（音・光など）" },
-    { id: "concentration", label: "集中力の低下" },
-    { id: "appetite", label: "過食・食欲の変化" },
-    { id: "sleep", label: "不眠・過眠" },
-    { id: "fatigue", label: "強い疲労感" },
-    { id: "physical", label: "頭痛・腹痛・胸の張りなどの身体症状" }
+  // ---------- 受診準備チェック（医師が初診で確認する項目に準拠。診断は行わない） ----------
+  var CHECK_QUESTIONS = [
+    { id: "age", type: "number", label: "年齢を教えてください", placeholder: "例: 28", required: true },
+    { id: "menarche", type: "number", label: "初経（はじめての生理）は何歳ごろでしたか？", sub: "覚えている範囲で大丈夫です。わからなければスキップでOK。", placeholder: "例: 12", required: false },
+    { id: "cycleLen", type: "number", label: "月経周期は何日くらいですか？", sub: "生理の初日から、次の生理の前日までの日数です。わからなければスキップでOK。", placeholder: "例: 28", required: false },
+    { id: "periodDays", type: "number", label: "月経は何日くらい続きますか？", sub: "わからなければスキップでOK。", placeholder: "例: 5", required: false },
+    { id: "lastPeriod", type: "date", label: "直近の月経が始まった日はいつですか？", sub: "だいたいで大丈夫です。ピルなどで生理を止めている方はスキップしてください。", required: false },
+    { id: "flow", type: "choice", label: "月経量はどのくらいですか？", options: ["少なめ", "普通", "多め（昼でも夜用ナプキンが必要など）", "わからない"] },
+    { id: "pain", type: "choice", label: "月経痛の程度を教えてください", options: ["ほとんどない", "軽い", "鎮痛剤が必要", "日常生活に支障が出るほど重い"] },
+    {
+      id: "accompany", type: "multichoice", label: "月経の前後に出る症状はありますか？",
+      sub: "当てはまるものをすべて選んでください。なければそのまま「次へ」。",
+      options: ["頭痛", "吐き気", "めまい", "気分の落ち込み", "イライラ", "不安感", "涙もろくなる", "眠気・不眠", "むくみ", "胸の張り", "倦怠感", "食欲の変化", "集中力の低下", "希死念慮"],
+      crisisOption: "希死念慮"
+    },
+    { id: "pregnancy", type: "multichoice", label: "妊娠・出産のご経験について教えてください", sub: "当てはまるものをすべて。答えたくない項目は選ばなくて大丈夫です。", options: ["出産あり", "流産あり", "中絶あり", "妊娠経験なし"] },
+    { id: "wantPregnancy", type: "choice", label: "現在、妊娠のご希望はありますか？", sub: "治療の選択肢に関わるため、医師が必ず確認する項目です。", options: ["希望している", "近い将来考えている", "今は考えていない", "未定"] },
+    { id: "mainConcern", type: "choice", label: "今回、いちばん困っている症状は何ですか？", options: ["気分の落ち込み・イライラなど気分の症状", "生理痛", "経血量が多い・長引く", "頭痛・吐き気・めまいなど身体の症状", "生理周期の乱れ", "その他"] },
+    { id: "mainConcernDetail", type: "text", label: "その症状について、もう少し詳しく教えてください", sub: "任意です。例：生理の1週間前から涙が止まらなくなる／仕事を休むことがある など" },
+    { id: "onset", type: "choice", label: "その症状は、いつ頃から始まりましたか？", options: ["ここ1〜2ヶ月", "半年くらい前から", "1年以上前から", "数年前から・思い出せないほど前から"] },
+    { id: "frequency", type: "choice", label: "どのくらいの頻度で起きていますか？", options: ["ほぼ毎月、生理の前後に", "月の半分以上", "ときどき（生理周期とは関係なく）", "たまに（数ヶ月に一度くらい）"] },
+    {
+      id: "used", type: "multichoice", label: "これまでに使ったこと・試したことがあるものは？",
+      sub: "市販薬も含めて、当てはまるものをすべて選んでください。",
+      options: ["市販の鎮痛剤（ロキソニン・イブなど）", "市販のPMS向けの薬（命の母など）", "低用量ピル・ホルモン製剤", "漢方", "精神科・心療内科の薬", "サプリメント", "特になし"]
+    },
+    { id: "clinicHistory", type: "choice", label: "この症状で、病院を受診したことはありますか？", options: ["受診したことはない", "現在通院している", "以前受診したが、今は行っていない"] },
+    { id: "clinicDetail", type: "text", label: "受診したことがある方は、処方された薬や治療と、その効果を教えてください", sub: "任意です。例：漢方を3ヶ月→あまり変化なし／ピル→吐き気があり中止。受診したことがなければスキップ。" }
   ];
-  var SELFCHECK_IMPACT = [
-    { id: "work", label: "仕事・学業" },
-    { id: "relationships", label: "人間関係" },
-    { id: "home", label: "家事・日常生活" },
-    { id: "wellbeing", label: "心身のつらさ全体" }
-  ];
-  var SEVERITY_LEVELS = ["なし", "軽い", "中等度", "重い"];
-  var SC_QUESTIONS = SELFCHECK_SYMPTOMS.map(function (item) {
-    return { id: item.id, core: item.core, type: "choice", options: SEVERITY_LEVELS, label: item.label, sub: "直近の月経前（3〜10日前くらい）に、ありましたか？" };
-  }).concat(SELFCHECK_IMPACT.map(function (item) {
-    return { id: item.id, type: "choice", options: SEVERITY_LEVELS, label: item.label, sub: "その症状によって、支障が出ていますか？" };
-  }));
 
-  function computeSelfCheckResult(answers) {
-    var moderateOrSevereCount = 0;
-    var coreHit = false;
-    SELFCHECK_SYMPTOMS.forEach(function (item) {
-      if (answers[item.id] >= 2) {
-        moderateOrSevereCount++;
-        if (item.core) coreHit = true;
-      }
-    });
-    var functionalHit = SELFCHECK_IMPACT.some(function (item) { return answers[item.id] >= 2; });
-
-    if (moderateOrSevereCount >= 5 && coreHit && functionalHit) {
-      return {
-        level: "pmdd",
-        label: "PMDDの特徴に近いパターン",
-        message: "今回の回答は、PMDD（月経前不快気分障害）でよくみられる症状のパターンに近い結果でした。気分の症状が中心で、日常生活にも影響が出ている場合は、婦人科（または心療内科との連携）に相談することを検討してみてください。"
-      };
-    }
-    if (moderateOrSevereCount >= 1) {
-      return {
-        level: "pms",
-        label: "PMSの特徴に近いパターン",
-        message: "今回の回答は、PMS（月経前症候群）でよくみられる、軽度〜中等度の症状パターンに近い結果でした。気になる症状があれば、婦人科に相談してみるのも一つの方法です。"
-      };
-    }
-    return {
-      level: "none",
-      label: "強い症状パターンは見られませんでした",
-      message: "今回の回答では、月経前に特有の強い症状パターンは見られませんでした。症状は月によって変わることもあるので、気になるときはまた試してみてください。"
-    };
+  function checkChoiceLabel(answers, qid) {
+    var q = CHECK_QUESTIONS.find(function (x) { return x.id === qid; });
+    var idx = answers[qid];
+    return q && idx != null ? q.options[idx] : "";
   }
 
-  function renderSelfCheckLast() {
-    var el = document.getElementById("selfcheck-last");
-    var sc = state.selfCheck;
-    if (sc && sc.date) {
-      el.style.display = "block";
-      el.textContent = "前回のセルフチェック：" + formatDateJp(sc.date) + "（" + sc.label + "）";
-    } else {
-      el.style.display = "none";
-    }
+  function onCheckComplete(answers) {
+    state.check = {
+      date: new Date().toISOString().slice(0, 10),
+      age: answers.age || null,
+      menarche: answers.menarche || null,
+      cycleLen: answers.cycleLen || null,
+      periodDays: answers.periodDays || null,
+      lastPeriod: answers.lastPeriod || "",
+      flow: checkChoiceLabel(answers, "flow"),
+      pain: checkChoiceLabel(answers, "pain"),
+      accompany: answers.accompany || [],
+      pregnancy: answers.pregnancy || [],
+      wantPregnancy: checkChoiceLabel(answers, "wantPregnancy"),
+      mainConcern: checkChoiceLabel(answers, "mainConcern"),
+      mainConcernDetail: answers.mainConcernDetail || "",
+      onset: checkChoiceLabel(answers, "onset"),
+      frequency: checkChoiceLabel(answers, "frequency"),
+      used: answers.used || [],
+      clinicHistory: checkChoiceLabel(answers, "clinicHistory"),
+      clinicDetail: answers.clinicDetail || ""
+    };
+
+    // 基本情報と重なる項目はプロフィールにも反映（基本情報タブで編集可能）
+    var p = state.profile = state.profile || {};
+    if (answers.age) p.age = answers.age;
+    if (answers.menarche) p.menarche = answers.menarche;
+    if (answers.cycleLen) p.cycleLen = answers.cycleLen;
+    if (answers.lastPeriod) p.lastPeriod = answers.lastPeriod;
+    if (state.check.flow && state.check.flow !== "わからない") p.flow = state.check.flow;
+    if (state.check.pain) p.pain = state.check.pain;
+    if (answers.pregnancy && answers.pregnancy.length) p.pregnancy = answers.pregnancy;
+    p.saved = true;
+
+    state.onboarded = true;
+    saveState();
+    fillProfileForm();
+    renderHomeCheck();
+    flowRenderResult(
+      "入力ありがとうございました",
+      "医師が初診で確認する項目に沿って、症状と経過が整理できました。この内容から、受診のとき医師に見せるサマリー・診察室で話す用の台本・聞いておきたいことリストを作れます。",
+      "サマリーを作る",
+      function () {
+        flowClose();
+        activateTab("home");
+        document.getElementById("gen-btn").click();
+      }
+    );
   }
 
   function renderHomeCheck() {
     var box = document.getElementById("home-check-result");
     var btn = document.getElementById("home-check-btn");
-    var sc = state.selfCheck;
-    if (sc && sc.date) {
+    var c = state.check;
+    if (c && c.date) {
       box.innerHTML =
-        '<div class="sc-result" style="margin:0 0 14px"><strong>' + escapeHtml(sc.label) + "</strong>" +
-        escapeHtml(formatDateJp(sc.date)) + " のセルフチェック結果です。症状は月によって変わることもあるので、気になるときはまた試してみてください。</div>";
+        '<div class="sc-result" style="margin:0 0 14px"><strong>前回のチェック：' + escapeHtml(formatDateJp(c.date)) + "</strong>" +
+        (c.mainConcern ? "いちばん困っている症状：" + escapeHtml(c.mainConcern) + "<br>" : "") +
+        "内容が変わったときは、もう一度チェックすると最新の状態でサマリーを作れます。</div>";
       btn.textContent = "もう一度チェックする";
     } else {
       box.innerHTML = "";
@@ -1137,39 +1145,9 @@
     }
   }
 
-  function startSelfCheckFlow() {
-    flowStart(SC_QUESTIONS, function (answers) {
-      var result = computeSelfCheckResult(answers);
-      state.selfCheck = { date: new Date().toISOString().slice(0, 10), level: result.level, label: result.label };
-      saveState();
-      renderSelfCheckLast();
-      renderHomeCheck();
-      flowRenderResult(result.label, result.message, "この結果でトークスクリプトを作る", function () {
-        flowClose();
-        activateTab("home");
-        document.getElementById("gen-btn").click();
-      });
-    });
+  function startCheckFlow() {
+    flowStart(CHECK_QUESTIONS, onCheckComplete);
   }
-
-  // ---------- Onboarding questions (basic info) ----------
-  var ONBOARD_QUESTIONS = [
-    { id: "age", type: "number", label: "年齢を教えてください", sub: "半角数字で入力してください。", placeholder: "例: 28", required: true },
-    { id: "menarche", type: "number", label: "初経の年齢を教えてください", sub: "覚えている範囲で大丈夫です。", placeholder: "例: 12", required: true },
-    { id: "cycleLen", type: "number", label: "月経周期は何日くらいですか？", sub: "任意項目です。わからなければスキップしてください。", placeholder: "例: 28", required: false },
-    { id: "lastPeriod", type: "date", label: "直近の月経開始日はいつですか？", sub: "任意項目です。ピルなどで生理を止めている方はスキップしてください。", required: false },
-    { id: "flow", type: "choice", label: "月経量の目安を教えてください", options: ["少なめ", "普通", "多め"] },
-    { id: "pain", type: "choice", label: "月経痛の程度を教えてください", options: ["ほとんどない", "軽い", "鎮痛剤が必要", "日常生活に支障が出るほど重い"] },
-    { id: "pillHistory", type: "choice", label: "ピルの服用歴を教えてください", options: ["服用したことがない", "現在服用中", "過去に服用し、中止した", "服用を検討中"] },
-    {
-      id: "currentMeds", type: "multichoice", label: "現在服用している薬・漢方・サプリはありますか？",
-      sub: "複数選択できます。あとから「基本情報」タブでいつでも変更できます。",
-      options: ["ヤーズフレックス", "ジエノゲスト", "ミニピル", "ジェミーナ", "ドロエチ／アスカ", "アリッサ", "SSRI/SNRI", "気分安定薬", "漢方", "抗不安薬・頓服", "サプリ"]
-    },
-    { id: "pregnancy", type: "multichoice", label: "妊娠・出産・流産の経験について、当てはまるものを選んでください", sub: "複数選択できます。当てはまらなければ「次へ」でスキップできます。", options: ["出産あり", "流産あり", "妊娠経験なし", "現在妊娠希望"] },
-    { id: "concerns", type: "multichoice", label: "今、一番の悩みは何ですか？", sub: "複数選択できます。", options: ["気分の落ち込み・イライラが辛い", "生理痛がひどい", "経血量が多い・長引く", "仕事や日常生活に支障が出ている", "どの科に行けばいいか分からない", "治療の選択肢を知りたい"] },
-    { id: "history", type: "text", label: "これまでの受診歴や、伝えておきたいことがあれば教えてください", sub: "任意項目です。あとから編集もできます。" }
-  ];
 
   // ---------- Generic one-question-at-a-time flow engine ----------
   var flowQuestions = [];
@@ -1229,7 +1207,7 @@
     document.getElementById("flow-prev").style.visibility = "hidden";
     document.getElementById("flow-question-area").innerHTML =
       '<div class="sc-result"><strong>' + escapeHtml(label) + "</strong>" + escapeHtml(message) +
-      '<br><br>これはあくまでセルフチェック（スクリーニング）であり、医学的な診断ではありません。正式な診断には、医師による問診に加え、数周期にわたる症状記録が国際的な診断基準としても必要とされています。</div>' +
+      '<br><br>このアプリは受診準備の補助であり、診断や治療の推奨ではありません。内容は診察のときに医師と一緒に確認してください。</div>' +
       '<button class="primary" id="flow-done-btn" type="button" style="margin-top:18px; width:100%">' + escapeHtml(doneLabel) + "</button>";
     document.getElementById("flow-done-btn").addEventListener("click", onDone);
   }
@@ -1353,44 +1331,7 @@
     }
   }
 
-  // ---------- Onboarding completion ----------
-  function onOnboardComplete(answers) {
-    function choiceLabel(id) {
-      var q = ONBOARD_QUESTIONS.find(function (x) { return x.id === id; });
-      var idx = answers[id];
-      return q && idx != null ? q.options[idx] : "";
-    }
-    state.profile = {
-      age: answers.age || "",
-      menarche: answers.menarche || "",
-      cycleLen: answers.cycleLen || 28,
-      lastPeriod: answers.lastPeriod || "",
-      flow: choiceLabel("flow"),
-      pain: choiceLabel("pain"),
-      pillHistory: choiceLabel("pillHistory"),
-      currentMeds: answers.currentMeds || [],
-      pregnancy: answers.pregnancy || [],
-      concerns: answers.concerns || [],
-      history: answers.history || "",
-      stage: "",
-      saved: true
-    };
-    var result = computeSelfCheckResult(answers);
-    state.selfCheck = { date: new Date().toISOString().slice(0, 10), level: result.level, label: result.label };
-    state.onboarded = true;
-    saveState();
-    fillProfileForm();
-    renderSelfCheckLast();
-    flowRenderResult(result.label, result.message, "この結果でトークスクリプトを作る", function () {
-      flowClose();
-      activateTab("home");
-      document.getElementById("gen-btn").click();
-    });
-  }
-
-  // ---------- Self-check retake (from 基本情報タブ) ----------
-  document.getElementById("selfcheck-retake").addEventListener("click", startSelfCheckFlow);
-  document.getElementById("home-check-btn").addEventListener("click", startSelfCheckFlow);
+  document.getElementById("home-check-btn").addEventListener("click", startCheckFlow);
 
   // ---------- Cycle phase calc ----------
   function cyclePhase(dateStr) {
@@ -1654,16 +1595,21 @@
     }
   }
 
-  // ---------- Summary + script generation ----------
+  // ---------- Summary + script + questions generation ----------
   document.getElementById("gen-btn").addEventListener("click", function () {
     var out = document.getElementById("output-area");
-    out.innerHTML = buildSummaryCard() + buildScriptCard();
+    if (!state.check && !state.entries.length && !(state.profile || {}).saved) {
+      out.innerHTML = '<div class="empty">まずは上の「セルフチェックをはじめる」から、症状と経過を整理してみてください。</div>';
+      return;
+    }
+    out.innerHTML = buildSummaryCard() + buildScriptCard() + buildQuestionsCard();
     attachCopyButtons();
     out.scrollIntoView({ behavior: "smooth", block: "start" });
   });
 
   function buildSummaryCard() {
     var p = state.profile || {};
+    var c = state.check || {};
     var entries = state.entries;
     var moodList = tally(entries, "mood");
     var bodyList = tally(entries, "body");
@@ -1672,34 +1618,53 @@
     var worst = topConcern(entries);
 
     var lines = [];
-    if (entries.length) {
-      lines.push("■ 記録期間：" + formatDateJp(entries[0].date) + "〜" + formatDateJp(entries[entries.length - 1].date) + "（" + entries.length + "日分）");
-    } else {
-      lines.push("■ セルフチェックと基本情報をもとにしたサマリーです（日々の症状記録はこれから）");
-    }
+    lines.push("■ 受診用サマリー（" + formatDateJp(c.date || new Date().toISOString().slice(0, 10)) + "作成・本人記入）");
     lines.push("");
     lines.push("【基本情報】");
-    if (p.age) lines.push("年齢：" + p.age + "歳");
-    if (p.menarche) lines.push("初経年齢：" + p.menarche + "歳");
-    if (p.cycleLen) lines.push("月経周期：約" + p.cycleLen + "日");
-    if (p.lastPeriod) lines.push("直近の月経開始日：" + formatDateJp(p.lastPeriod));
-    if (p.flow) lines.push("月経量の目安：" + p.flow);
-    if (p.pain) lines.push("月経痛の程度：" + p.pain);
-    if (p.pillHistory) lines.push("ピルの服用歴：" + p.pillHistory);
+    var age = c.age || p.age;
+    var menarche = c.menarche || p.menarche;
+    var cycleLen = c.cycleLen || p.cycleLen;
+    var lastPeriod = c.lastPeriod || p.lastPeriod;
+    if (age) lines.push("年齢：" + age + "歳");
+    if (menarche) lines.push("初経年齢：" + menarche + "歳");
+    if (cycleLen) lines.push("月経周期：約" + cycleLen + "日");
+    if (c.periodDays) lines.push("月経の持続日数：約" + c.periodDays + "日");
+    if (lastPeriod) lines.push("直近の月経開始日：" + formatDateJp(lastPeriod));
+    if (c.flow || p.flow) lines.push("月経量：" + (c.flow || p.flow));
+    if (c.pain || p.pain) lines.push("月経痛の程度：" + (c.pain || p.pain));
+    var preg = (c.pregnancy && c.pregnancy.length ? c.pregnancy : p.pregnancy) || [];
+    if (preg.length) lines.push("妊娠・出産歴：" + preg.join("、"));
+    if (c.wantPregnancy) lines.push("現在の妊娠希望：" + c.wantPregnancy);
     if (p.currentMeds && p.currentMeds.length) lines.push("現在服用中の薬・漢方・サプリ：" + p.currentMeds.join("、"));
-    if (p.pregnancy && p.pregnancy.length) lines.push("妊娠・出産歴：" + p.pregnancy.join("、"));
-    if (p.concerns && p.concerns.length) lines.push("今の悩み：" + p.concerns.join("、"));
     if (p.history) lines.push("既往歴・その他：" + p.history);
     lines.push("");
-    if (state.selfCheck && state.selfCheck.date) {
-      lines.push("【セルフチェックの結果（簡易スクリーニング）】");
-      lines.push(formatDateJp(state.selfCheck.date) + "実施：" + state.selfCheck.label);
-      lines.push("※アプリ内の自己回答によるもので、診断ではありません。");
+    if (c.mainConcern) {
+      lines.push("【今回、最も困っている症状】");
+      lines.push(c.mainConcern);
+      if (c.onset) lines.push("いつから：" + c.onset);
+      if (c.frequency) lines.push("頻度：" + c.frequency);
+      if (c.mainConcernDetail) lines.push("本人メモ：" + c.mainConcernDetail);
+      lines.push("");
+    }
+    if (c.accompany && c.accompany.length) {
+      lines.push("【月経前後の随伴症状】");
+      lines.push(c.accompany.join("、"));
+      lines.push("");
+    }
+    if (c.used && c.used.length) {
+      lines.push("【これまでに使ったもの（市販薬含む）】");
+      lines.push(c.used.join("、"));
+      lines.push("");
+    }
+    if (c.clinicHistory) {
+      lines.push("【この症状での受診歴】");
+      lines.push(c.clinicHistory);
+      if (c.clinicDetail) lines.push("処方・治療と経過：" + c.clinicDetail);
       lines.push("");
     }
     if (worst) {
-      lines.push("【今回、一番困っていること】");
-      lines.push(formatDateJp(worst.date) + "頃が特に辛く（辛さ " + worst.impact + "/5）、症状は「" + (worst.symptoms.join("・") || "記録なし") + "」でした。");
+      lines.push("【日々の記録で特に辛かった日】");
+      lines.push(formatDateJp(worst.date) + "頃（辛さ " + worst.impact + "/5）、症状は「" + (worst.symptoms.join("・") || "記録なし") + "」でした。");
       lines.push("");
     }
     var periodDates = entries.filter(function (e) { return e.periodStart; }).map(function (e) { return formatDateJp(e.date); });
@@ -1709,41 +1674,27 @@
       lines.push("");
     }
     if (entries.length) {
-      lines.push("【周期のタイミングと辛さの関係】");
+      lines.push("【日々の記録から（" + formatDateJp(entries[0].date) + "〜" + formatDateJp(entries[entries.length - 1].date) + "・" + entries.length + "日分）】");
       if (stats.length) {
         stats.forEach(function (s) {
           lines.push("・" + s.label + "：記録" + s.count + "日、平均の辛さ " + s.avg.toFixed(1) + " / 5");
         });
-      } else {
-        lines.push("・周期情報の登録なし（ピル服用中・生理不定期などのため）");
+      }
+      if (moodList.length) lines.push("よく出ている気分の症状：" + moodList.map(function (m) { return m.name + "（" + m.count + "日）"; }).join("、"));
+      if (bodyList.length) lines.push("よく出ている身体の症状：" + bodyList.map(function (m) { return m.name + "（" + m.count + "日）"; }).join("、"));
+      if (meds.length) {
+        lines.push("記録中に使用が記載された薬：");
+        meds.forEach(function (l) { lines.push(l); });
       }
       lines.push("");
-      lines.push("【よく出ている気分の症状】");
-      lines.push(moodList.length ? moodList.map(function (m) { return m.name + "（" + m.count + "日）"; }).join("、") : "記録なし");
-      lines.push("");
-      lines.push("【よく出ている身体の症状】");
-      lines.push(bodyList.length ? bodyList.map(function (m) { return m.name + "（" + m.count + "日）"; }).join("、") : "記録なし");
-      lines.push("");
     }
-    lines.push("【服用中の薬・漢方・サプリ】");
-    if (p.currentMeds && p.currentMeds.length) lines.push(p.currentMeds.join("、"));
-    else lines.push("記録なし");
-    if (meds.length) {
-      lines.push("（記録中に使用が記載された薬）");
-      meds.forEach(function (l) { lines.push(l); });
-    }
-    lines.push("");
     var journalEntries = entries.filter(function (e) { return e.journal; }).slice(-5).reverse();
     if (journalEntries.length) {
       lines.push("【本人の言葉での記録（直近抜粋）】");
       journalEntries.forEach(function (e) { lines.push("・" + formatDateJp(e.date) + "：" + e.journal); });
       lines.push("");
     }
-    lines.push("【聞きたいこと（テンプレート）】");
-    lines.push("・この記録のパターンから、PMS/PMDDの可能性はありますか？");
-    lines.push("・現在の症状に対して、他にどんな治療の選択肢がありますか？");
-    lines.push("・今試している方法は、どのくらいの期間で効果を判断できますか？");
-    lines.push("・症状が悪化した場合、次回の受診を待たずに連絡してよい目安はありますか？");
+    lines.push("※このサマリーは本人がアプリで整理した自己申告の内容です。");
 
     var text = lines.join("\n");
     return (
@@ -1756,6 +1707,7 @@
 
   function buildScriptCard() {
     var p = state.profile || {};
+    var c = state.check || {};
     var entries = state.entries;
     var worst = topConcern(entries);
     var moodTop = tally(entries, "mood").slice(0, 3).map(function (m) { return m.name; });
@@ -1765,31 +1717,38 @@
       if (ph) worstPhaseLabel = ph.label;
     }
     var currentMeds = p.currentMeds || [];
-    var pastMeds = [];
-    entries.forEach(function (e) {
-      e.meds.forEach(function (m) { if (currentMeds.indexOf(m) === -1 && pastMeds.indexOf(m) === -1) pastMeds.push(m); });
-    });
 
     var script = [];
-    if (p.concerns && p.concerns.length) {
-      script.push("こんにちは。今日は「" + p.concerns[0] + "」について相談したくて来ました。");
+    if (c.mainConcern) {
+      script.push("こんにちは。今日は「" + c.mainConcern + "」について相談したくて来ました。");
     } else {
       script.push("こんにちは。今日は、生理周期に合わせて繰り返す症状について相談したくて来ました。");
     }
+    if (c.onset && c.frequency) {
+      script.push(c.onset + "続いていて、頻度としては「" + c.frequency + "」という状態です。");
+    } else if (c.onset) {
+      script.push(c.onset + "続いています。");
+    }
+    if (c.mainConcernDetail) {
+      script.push("具体的には、" + c.mainConcernDetail + "という状態です。");
+    }
+    if (c.accompany && c.accompany.length) {
+      script.push("生理の前後には、" + c.accompany.slice(0, 4).join("・") + (c.accompany.length > 4 ? "など" : "") + "の症状もあります。");
+    }
     if (worstPhaseLabel) {
-      script.push("症状の記録をつけてみたところ、特に「" + worstPhaseLabel + "」の時期が辛く、" + (moodTop.join("・") || "気分の変化") + "が強く出ています。");
-    } else if (moodTop.length) {
-      script.push("特に「" + moodTop.join("・") + "」が繰り返し出ています。");
-    } else if (state.selfCheck && state.selfCheck.date && state.selfCheck.level !== "none") {
-      script.push("アプリでセルフチェックをしてみたところ、「" + state.selfCheck.label + "」という結果が出て、一度ちゃんと相談したいと思いました。");
+      script.push("日々の記録をつけてみたところ、特に「" + worstPhaseLabel + "」の時期が辛く、" + (moodTop.join("・") || "気分の変化") + "が強く出ています。");
+    }
+    var usedReal = (c.used || []).filter(function (u) { return u !== "特になし"; });
+    if (usedReal.length) {
+      script.push("これまでに、" + usedReal.join("・") + "を試したことがあります。");
+    }
+    if (c.clinicDetail) {
+      script.push("以前受診したときの治療については、「" + c.clinicDetail + "」という経過でした。");
     }
     if (currentMeds.length) {
-      script.push("現在は" + currentMeds.join("・") + "を使っています。合う合わないの実感も含めて、持ってきた記録を見ながらお話しできればと思います。");
+      script.push("現在は" + currentMeds.join("・") + "を使っています。");
     }
-    if (pastMeds.length) {
-      script.push("これまでに" + pastMeds.join("・") + "も試したことがあります。");
-    }
-    script.push("今日は、こういった症状に対して他にどんな治療の選択肢があるのか、詳しく伺いたいです。");
+    script.push("今日は、原因として何が考えられるか、どんな治療の選択肢があるのかを伺いたいです。");
     script.push("（自分へのメモ：言い出しにくいこと——気分の落ち込みや性欲の変化なども、治療選びに関わる大事な情報。遠慮せず伝えて大丈夫）");
 
     var text = script.join("\n\n");
@@ -1797,6 +1756,37 @@
       '<div class="output-card">' +
       '<div class="oc-head"><h3>話す用の台本（受診前に読む用）</h3><button class="ghost copy-btn" type="button" data-target="script-text">コピー</button></div>' +
       '<div class="oc-body" id="script-text">' + escapeHtml(text) + "</div>" +
+      "</div>"
+    );
+  }
+
+  function buildQuestionsCard() {
+    var c = state.check || {};
+    var qs = [];
+    qs.push("・この症状の原因として、どんなことが考えられますか？");
+    qs.push("・検査は必要ですか？必要な場合、どんな検査ですか？");
+    qs.push("・治療にはどんな選択肢がありますか？それぞれのメリットや副作用は？");
+    qs.push("・治療を始めた場合、どのくらいの期間で効果を判断しますか？");
+    if ((c.used || []).indexOf("市販の鎮痛剤（ロキソニン・イブなど）") !== -1) {
+      qs.push("・市販の鎮痛剤は、今の使い方のまま続けてよいですか？");
+    }
+    if (c.wantPregnancy === "希望している" || c.wantPregnancy === "近い将来考えている") {
+      qs.push("・妊娠を考えている場合、治療の選択肢はどう変わりますか？");
+    }
+    if (c.clinicHistory === "以前受診したが、今は行っていない" || c.clinicDetail) {
+      qs.push("・以前の治療が合わなかった場合、他にどんな選択肢がありますか？");
+    }
+    if ((c.accompany || []).some(function (s) { return ["気分の落ち込み", "イライラ", "不安感", "涙もろくなる", "希死念慮"].indexOf(s) !== -1; })) {
+      qs.push("・気分の症状が強い場合、婦人科と心療内科のどちらで診てもらうのがよいですか？");
+    }
+    qs.push("・症状が悪化した場合、予定を待たずに受診したほうがよい目安はありますか？");
+    qs.push("・次回の受診は、いつ頃・どんなタイミングで来ればよいですか？");
+
+    var text = qs.join("\n");
+    return (
+      '<div class="output-card">' +
+      '<div class="oc-head"><h3>聞いておきたいことリスト</h3><button class="ghost copy-btn" type="button" data-target="questions-text">コピー</button></div>' +
+      '<div class="oc-body" id="questions-text">' + escapeHtml(text) + "</div>" +
       "</div>"
     );
   }
@@ -1824,7 +1814,6 @@
   renderMonthly();
   renderStagePicker();
   renderStageDisplay();
-  renderSelfCheckLast();
   renderHomeCheck();
 
   // 既存ユーザー（旧バージョンで基本情報を保存済み）はオンボーディング済み扱いにする
@@ -1834,9 +1823,9 @@
     saveState();
   }
 
-  // 初回はオンボーディング（基本情報＋セルフチェックを一問ずつ）を表示
+  // 初回は受診準備チェックをそのまま開始する
   if (!state.onboarded) {
-    flowStart(ONBOARD_QUESTIONS.concat(SC_QUESTIONS), onOnboardComplete);
+    startCheckFlow();
   }
 })();
 </script>
