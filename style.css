@@ -1,0 +1,18 @@
+body {
+  background-color: #f4f7ec;
+}
+
+header {
+  background-color: #4a7a2a;
+  color: white;
+  padding: 24px;
+}
+
+header a {
+  color: white;
+}
+
+h2 {
+  color: #4a7a2a;
+  font-size: 28px;
+}
