@@ -1,5 +1,6 @@
 body {
   background-color: #f4f7ec;
+  margin: 0;
 }
 
 header {
@@ -12,7 +13,26 @@ header a {
   color: white;
 }
 
+nav ul {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 0;
+}
+
+main {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
 h2 {
   color: #4a7a2a;
   font-size: 28px;
+}
+
+img {
+  max-width: 100%;
+  border-radius: 12px;
 }
